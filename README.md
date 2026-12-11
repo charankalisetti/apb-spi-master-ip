@@ -1,10 +1,10 @@
 # APB Interfaced SPI Master IP Core
 
-A standalone learning project for an APB3-programmable SPI master peripheral. The design is being developed from interface and architecture definitions toward RTL and simulation, one module at a time.
+A learning project for an APB3-programmable SPI master peripheral.
 
 ## Current status
 
-Phase 1 top-level architecture is documented. RTL has not started.
+Initial RTL modules and matching simulation testbenches are organized under `rtl/` and `tb/`. These files were added from the supplied local sources. Full integration and simulation validation are still pending.
 
 ## Architecture
 
@@ -14,6 +14,8 @@ Phase 1 top-level architecture is documented. RTL has not started.
 - [Editable draw.io diagram](docs/01_architecture/top_level_architecture.drawio)
 - [SVG diagram export](docs/01_architecture/top_level_architecture.svg)
 - [Baud-rate generator beginner guide](docs/04_baud_generator/baud_generator_beginner_guide.md)
+- [RTL file index](rtl/README.md)
+- [Testbench file index](tb/README.md)
 
 ## Proposed baseline
 
@@ -24,7 +26,7 @@ Phase 1 top-level architecture is documented. RTL has not started.
 - Clock-divider timing enables generated from `PCLK`
 - No FIFO or DMA in the initial architecture
 
-The register map, exact divider range, and optional interrupt behavior will be defined before RTL implementation.
+The register map, divider behavior, and optional interrupt behavior should be reviewed against the RTL as it develops.
 
 ## Repository layout
 
@@ -32,11 +34,11 @@ The register map, exact divider range, and optional interrupt behavior will be d
 apb-spi-master-ip/
 ├── docs/
 │   ├── 01_architecture/       # Top-level diagrams and interface reference sheets
-│   ├── 02_fsm_flowcharts/     # Controller flowcharts (Phase 4)
+│   ├── 02_fsm_flowcharts/     # Controller flowcharts
 │   ├── 03_learning_notes/     # Protocol notes and calculations
-│   └── 04_baud_generator/     # Baud-rate generator beginner guide and diagrams
-├── rtl/                       # Synthesizable RTL, added module by module
-├── tb/                        # Simulation testbench
+│   └── 04_baud_generator/     # Baud-rate generator guide and diagrams
+├── rtl/                       # Synthesizable RTL modules
+├── tb/                        # Matching simulation testbenches
 ├── scripts/                   # Build and automation scripts
 └── README.md
 ```
