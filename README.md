@@ -26,7 +26,7 @@ Initial RTL modules and matching simulation testbenches are organized under `rtl
 - Clock-divider timing enables generated from `PCLK`
 - No FIFO or DMA in the initial architecture
 
-The register map, exact divider range, and optional interrupt behavior will be defined before RTL implementation.
+The register map, divider behavior, and optional interrupt behavior should be reviewed against the RTL as it develops.
 
 ## Repository layout
 
