@@ -20,33 +20,33 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 	wire [7:0] data_miso;
  
 	// baud rate generator (sclk and 4 flags)
-	baud_rate_generator blk1 (
-		.pclk_in(pclk),
-		.preset_n(presetn),
-		.spi_mode_in(spi_mode),
-		.spiswai_in(spi_swai),
-		.sppr_in(sppr),
-		.spr_in(spr),
-		.cpol_in(cpol),
-		.cpha_in(cpha),
-		.ss_in(ss),
-		.sclk_out(sclk),
-		.miso_receive_pos_sclk_out(miso_recieve_sclk_o),
-		.miso_receive_neg_sclk_out(miso_recieve_sclk0_o),
-		.mosi_send_pos_sclk_out(mosi_send_sclk_o),
-		.mosi_send_neg_sclk_out(mosi_send_sclk0_o),
-		.BaudRateDivisor_out(brd)
+	Baud_Rate_Generator_block blk1 (
+		.pclk(pclk),
+		.P_aalreset(presetn),
+		.spi_mode_i(spi_mode),
+		.spiswai(spi_swai),
+		.sppr(sppr),
+		.spr(spr),
+		.cpol(cpol),
+		.cpha(cpha),
+		.ss(ss),
+		.sclk_o(sclk),
+		.miso_sample_on_sclk_rising_o(miso_recieve_sclk_o),
+		.miso_sample_on_sclk_falling_o(miso_recieve_sclk0_o),
+		.mosi_update_on_sclk_rising_o(mosi_send_sclk_o),
+		.mosi_update_on_sclk_falling_o(mosi_send_sclk0_o),
+		.BaudRateDivisor(brd)
 	);
  
 	// shift register (MOSI send / MISO receive)
 	shift_register blk2 (
 		.pclk(pclk),
-		.preset_n(presetn),
-		.ss_in(ss),
+		.P_aalreset(presetn),
+		.ss(ss),
 		.send_data_in(send_data),
 		.lsbfe_in(lsbfe),
-		.cpha_in(cpha),
-		.cpol_in(cpol),
+		.cpha(cpha),
+		.cpol(cpol),
 		.mosi_send_sclk_in(mosi_send_sclk_o),
 		.mosi_send_sclk0_in(mosi_send_sclk0_o),
 		.miso_receive_sck_in(miso_recieve_sclk_o),
@@ -63,8 +63,8 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 		.Pclk(pclk),
 		.Preset_n(presetn),
 		.mstr_in(mstr),
-		.spiswai_in(spi_swai),
-		.spi_mode_in(spi_mode),
+		.spiswai(spi_swai),
+		.spi_mode_i(spi_mode),
 		.send_data_in(send_data),
 		.BaudRateDivisor(brd),
 		.receive_data_out(rcv_data),
@@ -75,13 +75,13 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 	// APB slave interface (initialize 5 registers)
 	apb_slave_interface blk4 (
 		.pclk(pclk),
-		.preset_n(presetn),
+		.P_aalreset(presetn),
 		.paddr_in(paddr),
 		.pwrite_in(pwrite),
 		.psel_in(psel),
 		.penable_in(penable),
 		.pwdata_in(pwdata),
-		.ss_in(ss),
+		.ss(ss),
 		.miso_data_in(data_miso),
 		.recieve_data_in(rcv_data),
 		.tip_in(tip),

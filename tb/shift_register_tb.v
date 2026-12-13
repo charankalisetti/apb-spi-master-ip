@@ -21,12 +21,12 @@
 	
 	
 	shift_register DUT     (.pclk(pclk) ,
-							.preset_n(preset_n),
-							.ss_in(ss_in),
+							.P_aalreset(preset_n),
+							.ss(ss_in),
 							.send_data_in(sane_data_in),
 							.lsbfe_in(lsbfe_in),
-							.cpha_in(cpha_in),
-							.cpol_in(cpha_in),
+							.cpha(cpha_in),
+							.cpol(cpha_in),
 							.mosi_send_sclk_in(mosi_send_sclk_in),
 							.mosi_send_sclk0_in(mosi_send_sclk0_in),
 							.miso_receive_sck_in(miso_receive_sck_in),
@@ -51,17 +51,17 @@
 	wire [11:0] BaudRateDivisor_out;
 	
 	
-	baud_rate_generator BR ( 
-						  .spi_mode_in(spi_mode_in),
-						  .spiswai_in(spiswai_in),
-						  .sppr_in(sppr_in),
-						  .spr_in(spr_in),
-						  .sclk_out(sclk_out),
-						  .miso_receive_pos_sclk_out(miso_receive_pos_sclk_out),
-						  .miso_receive_neg_sclk_out(miso_receive_neg_sclk_out),
-						  .mosi_send_pos_sclk_out(miso_send_pos_sclk_out),
-						  .mosi_send_neg_sclk_out(miso_send_neg_sclk_out),
-						  .BaudRateDivisor_out(BaudRateDivisor_out)
+	Baud_Rate_Generator_block BR ( 
+						  .spi_mode_i(spi_mode_in),
+						  .spiswai(spiswai_in),
+						  .sppr(sppr_in),
+						  .spr(spr_in),
+						  .sclk_o(sclk_out),
+						  .miso_sample_on_sclk_rising_o(miso_receive_pos_sclk_out),
+						  .miso_sample_on_sclk_falling_o(miso_receive_neg_sclk_out),
+						  .mosi_update_on_sclk_rising_o(miso_send_pos_sclk_out),
+						  .mosi_update_on_sclk_falling_o(miso_send_neg_sclk_out),
+						  .BaudRateDivisor(BaudRateDivisor_out)
 						);
 	
 	initial 
@@ -194,7 +194,7 @@ module shift_register_tb();
 	wire [7:0] data_miso_out;
 
 
-	shift_register DUT (.pclk(pclk), .preset_n(preset_n), .ss_in(ss_in), .send_data_in(send_data_in), .lsbfe_in(lsbfe_in), .cpha_in(cpha_in), .cpol_in(cpol_in),
+	shift_register DUT (.pclk(pclk), .P_aalreset(preset_n), .ss(ss_in), .send_data_in(send_data_in), .lsbfe_in(lsbfe_in), .cpha(cpha_in), .cpol(cpol_in),
 														.mosi_send_sclk_in(mosi_send_sclk_in), .mosi_send_sclk0_in(mosi_send_sclk0_in),
 														.miso_receive_sck_in(miso_receive_sclk_in), .miso_receive_sclk0_in(miso_receive_sclk0_in),
 														.data_miso_in(data_mosi_in), .miso_in(miso_in), .receive_data_in(receive_data_in), .mosi_out(mosi_out), .data_miso_out(data_miso_out));
@@ -209,10 +209,10 @@ module shift_register_tb();
 	wire [11:0] BaudRateDivisor_out;
 
 
-	baud_rate_generator BR (.pclk_in(pclk), .preset_n(preset_n), .spi_mode_in(spi_mode_in), .spiswai_in(spiswai_in), .sppr_in(sppr_in), .spr_in(spr_in),
-											.cpol_in(cpol_in), .cpha_in(cpha_in), .ss_in(ss_in), .sclk_out(sclk_out), .miso_receive_pos_sclk_out(miso_receive_pos_sclk_out),
-											.miso_receive_neg_sclk_out(miso_receive_neg_sclk_out), .mosi_send_pos_sclk_out(mosi_send_pos_sclk_out), .mosi_send_neg_sclk_out(mosi_send_neg_sclk_out),
-											.BaudRateDivisor_out(BaudRateDivisor_out));
+	Baud_Rate_Generator_block BR (.pclk(pclk), .P_aalreset(preset_n), .spi_mode_i(spi_mode_in), .spiswai(spiswai_in), .sppr(sppr_in), .spr(spr_in),
+											.cpol(cpol_in), .cpha(cpha_in), .ss(ss_in), .sclk_o(sclk_out), .miso_sample_on_sclk_rising_o(miso_receive_pos_sclk_out),
+											.miso_sample_on_sclk_falling_o(miso_receive_neg_sclk_out), .mosi_update_on_sclk_rising_o(mosi_send_pos_sclk_out), .mosi_update_on_sclk_falling_o(mosi_send_neg_sclk_out),
+											.BaudRateDivisor(BaudRateDivisor_out));
 
 	initial begin
 		pclk = 0;

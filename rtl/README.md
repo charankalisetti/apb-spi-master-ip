@@ -10,6 +10,6 @@ Synthesizable design modules are grouped here:
 
 ## Integration note
 
-The supplied `spi_top.v` instantiates a module named `baud_rate_generator`, while the existing baud-rate source declares `Baud_Rate_Generator_block`. The module name and port list need to be aligned before building the complete top-level design.
+The top-level and testbench instances use `Baud_Rate_Generator_block`; their named-port labels must match the port names declared in that module.
 
 The added files are preserved from the supplied sources. Full integration and compilation have not been validated.
