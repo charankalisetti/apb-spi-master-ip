@@ -133,7 +133,9 @@ always @(posedge pclk or negedge P_aalreset)
 endmodule
 
 
- end // close the existing MISO timing always block
+ end 
+ 
+ // close the existing MISO timing always block
 
 // Update MOSI on the edge opposite the MISO sample edge.
 // The first MOSI bit must be loaded by the transmit shifter before its
