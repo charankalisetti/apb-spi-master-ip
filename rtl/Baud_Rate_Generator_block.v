@@ -7,13 +7,17 @@ input pclk,ss,P_aalreset,cpha,cpol,spiswai;
 input [2:0]sppr,spr;
 input [1:0]spi_mode_i;
 output [11:0]BaudRateDivisor;
+
+
 // One-PCLK-cycle clock enables for the SPI shifters; these are not SCLK clocks.
 // CPOL/CPHA select which edge-specific enable pulses during each SCLK period.
+
 output sclk_o,
        miso_sample_on_sclk_rising_o,miso_sample_on_sclk_falling_o,
        mosi_update_on_sclk_rising_o,mosi_update_on_sclk_falling_o;
 
 // Declarations for the existing sequential logic and the added MOSI enables.
+
 reg sclk_o;
 reg miso_sample_on_sclk_rising_o;
 reg miso_sample_on_sclk_falling_o;
@@ -61,39 +65,28 @@ always@(posedge pclk or negedge P_aalreset)
 				miso_sample_on_sclk_rising_o=0;
 				miso_sample_on_sclk_falling_o=0;
 			end
-		// CPOL != CPHA selects SPI modes 1 and 2: MISO is sampled on
-		// the falling SCLK edge. sclk_o is high just before that edge.
+			
+		// CPOL != CPHA selects SPI modes 1 and 2: 
+		// MISO is sampled on the falling SCLK edge.
+		// Sample receive data from the slave on the falling SCLK edge.
+		// Before SCLK changes from 1 to 0 (a falling edge), its current value is 1.
+        // This condition detects that edge so the receiver can sample MISO.
+		
+
 		else 
 			begin
-			if((cpol&&!cpha)||(!cpol&&cpha))
-			begin
-				if(sclk_o==1)
-					begin
-						if(count==((BaudRateDivisor/2)-1))
-							miso_sample_on_sclk_falling_o<=1;
-							else
-								miso_sample_on_sclk_falling_o<=0;
-					end	
-				else
-					miso_sample_on_sclk_falling_o<=0;
-			end	
-		else
-			miso_sample_on_sclk_falling_o<=0;
-		end
-		
-		if((cpol&&!cpha)||(!cpol&&cpha))
-			begin
-				if(sclk_o==0)
-					begin
-						if(count==((BaudRateDivisor/2)-1))
-							miso_sample_on_sclk_falling_o<=1;
-							else
-								miso_sample_on_sclk_falling_o<=0;
-					end	
-				else
-					miso_sample_on_sclk_falling_o<=0;
-			end	
-		
+				miso_sample_on_sclk_rising_o<=1'b0;
+				miso_sample_on_sclk_falling_o<=1'b0;
+				
+			if (!ss &&((spi_mode_i == RUN) || ((spi_mode_i == WAIT) && !spiswai)) &&
+            (count == ((BaudRateDivisor / 2) - 1)))
+				begin
+					if( (cpha!=cpol) && (sclk_o==0))
+						miso_sample_on_sclk_rising_o<=1'b1;
+					
+					if((cpha!=cpol)&&(sclk_o==1))
+						miso_sample_on_sclk_falling_o<=1'b1;
+						
 		
 	
     end // close the existing MISO timing always block
@@ -101,6 +94,7 @@ always@(posedge pclk or negedge P_aalreset)
 // Update MOSI on the edge opposite the MISO sample edge.
 // The first MOSI bit must be loaded by the transmit shifter before its
 // first sample edge, especially when CPHA is 0.
+
 always @(posedge pclk or negedge P_aalreset)
 begin
     if (!P_aalreset)
