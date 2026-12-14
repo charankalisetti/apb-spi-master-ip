@@ -76,27 +76,31 @@ always @(posedge pclk or negedge P_aalreset)
 // Modes 1 and 2 (CPOL != CPHA) sample on falling SCLK edges.
 
 
-always @(posedge pclk or negedge P_aalreset) begin
-    if (!P_aalreset) begin
-        miso_sample_on_sclk_rising_o  <= 1'b0;
-        miso_sample_on_sclk_falling_o <= 1'b0;
-    end else begin
-        // Clear the flags each cycle so any asserted flag lasts one PCLK.
-        miso_sample_on_sclk_rising_o  <= 1'b0;
-        miso_sample_on_sclk_falling_o <= 1'b0;
+always @(posedge pclk or negedge P_aalreset) 
+	begin
+		if (!P_aalreset)
+			begin
+				miso_sample_on_sclk_rising_o  <= 1'b0;
+				miso_sample_on_sclk_falling_o <= 1'b0;
+			end 
+		else 
+			begin
+				// Clear the flags each cycle so any asserted flag lasts one PCLK.
+				miso_sample_on_sclk_rising_o  <= 1'b0;
+				miso_sample_on_sclk_falling_o <= 1'b0;
 
-        if (transfer_active &&
-            (count == ((BaudRateDivisor / 2) - 1))) begin
-            // Before a rising edge, SCLK is still low (0).
-            if ((cpol == cpha) && (sclk_o == 1'b0))
-                miso_sample_on_sclk_rising_o <= 1'b1;
+				if (transfer_active &&(count == ((BaudRateDivisor / 2) - 1))) 
+					begin
+						// Before a rising edge, SCLK is still low (0).
+						if ((cpol == cpha) && (sclk_o == 1'b0))
+							miso_sample_on_sclk_rising_o <= 1'b1;
 
-            // Before a falling edge, SCLK is still high (1).
-            if ((cpol != cpha) && (sclk_o == 1'b1))
-                miso_sample_on_sclk_falling_o <= 1'b1;
-        end
-    end
-end
+						// Before a falling edge, SCLK is still high (1).
+						if ((cpol != cpha) && (sclk_o == 1'b1))
+							miso_sample_on_sclk_falling_o <= 1'b1;
+					end
+			end
+	end
 
 // MOSI carries send data from the SPI master to the slave.
 // Pulse its update flag on the SCLK edge opposite the MISO sample edge.
@@ -114,17 +118,17 @@ always @(posedge pclk or negedge P_aalreset)
 				mosi_update_on_sclk_rising_o  <= 1'b0;
 				mosi_update_on_sclk_falling_o <= 1'b0;
 
-				if (transfer_active && (count == ((BaudRateDivisor / 2) - 1))) 
+				if (transfer_active && (count == ((BaudRateDivisor / 2) - 2))) 
 					begin
 						// change MOSI on a rising SCLK edge.
 						// Before a rising edge, SCLK is still low (0).
-						if ((cpol != cpha) && (sclk_o == 1'b0))
+						if ((cpol == cpha) && (sclk_o == 1'b0))
 							mosi_update_on_sclk_rising_o <= 1'b1;
 
 
 						// change MOSI on a falling SCLK edge.
 						// Before a falling edge, SCLK is still high (1).
-						if ((cpol == cpha) && (sclk_o == 1'b1))
+						if ((cpol != cpha) && (sclk_o == 1'b1))
 							mosi_update_on_sclk_falling_o <= 1'b1;
 					end
 			end
@@ -132,8 +136,6 @@ always @(posedge pclk or negedge P_aalreset)
 
 endmodule
 
-
- end 
  
  // close the existing MISO timing always block
 

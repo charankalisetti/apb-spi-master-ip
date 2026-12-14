@@ -56,7 +56,7 @@ module Baud_Rate_Generator_tb;
             cpol = 1'b0;
             cpha = 1'b0;
             sppr = 3'b001;
-            spr = 3'b001;
+            spr = 3'b010;
             spi_mode_i = 2'b01;   // RUN
         end
     endtask
