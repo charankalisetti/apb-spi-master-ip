@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="1800" viewBox="0 0 2500 1800" role="img" aria-labelledby="title desc">
+<title id="title">Baud generator current RTL flow</title>
+<desc id="desc">Flow overview of reset, transfer-active gating, divider counter, SCLK toggle, and the current MISO and MOSI timing-enable conditions.</desc>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#56718a"/></marker>
+  <style>
+    .bg{fill:#f5f7fb}.title{font:700 48px Arial,sans-serif;fill:#17324d}.sub{font:400 24px Arial,sans-serif;fill:#50677d}.lane{fill:#fff;stroke:#d4dfea;stroke-width:2}.box{fill:#eaf3ff;stroke:#3977bb;stroke-width:3}.decision{fill:#fff5df;stroke:#c27a17;stroke-width:3}.ok{fill:#e8f6ef;stroke:#27855f;stroke-width:3}.warn{fill:#fff0e8;stroke:#c15b28;stroke-width:3}.head{font:700 26px Arial,sans-serif;fill:#18364f}.body{font:400 21px Arial,sans-serif;fill:#263d53}.small{font:400 18px Arial,sans-serif;fill:#50677d}.tiny{font:400 16px Arial,sans-serif;fill:#50677d}.warnText{font:600 20px Arial,sans-serif;fill:#813b1c}.line{fill:none;stroke:#56718a;stroke-width:4;marker-end:url(#arrow)}.yes{font:700 18px Arial,sans-serif;fill:#27855f}.no{font:700 18px Arial,sans-serif;fill:#a65b16}
+  </style>
+</defs>
+<rect class="bg" width="2500" height="1800"/>
+<text x="1250" y="70" text-anchor="middle" class="title">BAUD GENERATOR - CURRENT RTL FLOW</text>
+<text x="1250" y="112" text-anchor="middle" class="sub">The divider and timing flags are updated by PCLK rising edges.</text>
+
+<!-- Main divider flow -->
+<rect x="70" y="155" width="1190" height="1330" rx="22" class="lane"/>
+<text x="110" y="205" class="head">SCLK divider control</text>
+<rect x="330" y="235" width="650" height="90" rx="16" class="box"/>
+<text x="655" y="290" text-anchor="middle" class="head">On each rising edge of pclk</text>
+<path d="M655 325 V355" class="line"/>
+
+<polygon points="655,355 855,435 655,515 455,435" class="decision"/>
+<text x="655" y="442" text-anchor="middle" class="head">P_aalreset = 0?</text>
+<path d="M455 435 H350" class="line"/><text x="390" y="420" class="yes">YES</text>
+<rect x="100" y="355" width="250" height="170" rx="16" class="box"/>
+<text x="225" y="395" text-anchor="middle" class="head">Reset</text>
+<text x="225" y="435" text-anchor="middle" class="body">count = 0</text>
+<text x="225" y="470" text-anchor="middle" class="body">SCLK = CPOL</text>
+<text x="225" y="505" text-anchor="middle" class="small">all flags = 0</text>
+
+<path d="M655 515 V570" class="line"/><text x="678" y="552" class="no">NO</text>
+<polygon points="655,570 865,655 655,740 445,655" class="decision"/>
+<text x="655" y="642" text-anchor="middle" class="head">transfer_active?</text>
+<text x="655" y="672" text-anchor="middle" class="tiny">!ss AND (RUN OR</text>
+<text x="655" y="696" text-anchor="middle" class="tiny">(WAIT AND !spiswai))</text>
+<path d="M865 655 H970" class="line"/><text x="900" y="638" class="no">NO</text>
+<rect x="970" y="570" width="250" height="180" rx="16" class="decision"/>
+<text x="1095" y="610" text-anchor="middle" class="head">Idle / paused</text>
+<text x="1095" y="650" text-anchor="middle" class="body">count = 0</text>
+<text x="1095" y="685" text-anchor="middle" class="body">SCLK = CPOL</text>
+<text x="1095" y="720" text-anchor="middle" class="small">flags stay clear</text>
+
+<path d="M655 740 V795" class="line"/><text x="678" y="777" class="yes">YES</text>
+<polygon points="655,795 865,880 655,965 445,880" class="decision"/>
+<text x="655" y="874" text-anchor="middle" class="head">count = (D / 2) - 1?</text>
+<text x="655" y="910" text-anchor="middle" class="small">D = BaudRateDivisor</text>
+<path d="M445 880 H350" class="line"/><text x="385" y="862" class="no">NO</text>
+<rect x="100" y="805" width="250" height="155" rx="16" class="box"/>
+<text x="225" y="850" text-anchor="middle" class="head">Not yet</text>
+<text x="225" y="895" text-anchor="middle" class="body">count = count + 1</text>
+<text x="225" y="930" text-anchor="middle" class="small">SCLK holds level</text>
+<path d="M865 880 H970" class="line"/><text x="900" y="862" class="yes">YES</text>
+<rect x="970" y="805" width="250" height="155" rx="16" class="ok"/>
+<text x="1095" y="850" text-anchor="middle" class="head">Half-period reached</text>
+<text x="1095" y="895" text-anchor="middle" class="body">count = 0</text>
+<text x="1095" y="930" text-anchor="middle" class="body">toggle SCLK</text>
+
+<rect x="100" y="1020" width="1120" height="390" rx="16" class="note" fill="#eef3f8" stroke="#97aabd" stroke-width="2"/>
+<text x="135" y="1065" class="head">Divider facts</text>
+<text x="135" y="1115" class="body">D = (sppr + 1) x 2^(spr + 1)</text>
+<text x="135" y="1160" class="body">SCLK toggles every D/2 PCLK cycles; one full SCLK period is D PCLK cycles.</text>
+<text x="135" y="1210" class="body">BaudRateDivisor ranges from 2 to 2048 for 3-bit sppr and spr.</text>
+<text x="135" y="1270" class="small">When transfer_active is false, count returns to zero and SCLK returns to CPOL.</text>
+<text x="135" y="1320" class="small">The STOP state does not satisfy transfer_active.</text>
+
+<!-- Flag logic runs in separate always blocks on the same PCLK -->
+<rect x="1300" y="155" width="1130" height="1330" rx="22" class="lane"/>
+<text x="1340" y="205" class="head">Edge-enable flags (parallel PCLK logic)</text>
+<rect x="1340" y="240" width="1050" height="405" rx="16" class="box"/>
+<text x="1380" y="285" class="head">MISO receive-data sample flags</text>
+<text x="1380" y="335" class="body">Clear both flags each PCLK. If transfer_active and count = (D/2)-1:</text>
+<text x="1410" y="385" class="body">CPOL = CPHA and SCLK is low -> pulse rising-edge sample flag.</text>
+<text x="1410" y="430" class="body">CPOL != CPHA and SCLK is high -> pulse falling-edge sample flag.</text>
+<text x="1380" y="500" class="small">This corresponds to standard SPI sampling:</text>
+<text x="1410" y="540" class="small">Modes 0/3 sample rising; modes 1/2 sample falling.</text>
+<text x="1380" y="595" class="small">Each flag is one PCLK cycle, not an SCLK clock.</text>
+
+<rect x="1340" y="675" width="1050" height="430" rx="16" class="box"/>
+<text x="1380" y="720" class="head">MOSI transmit-data update flags (as written now)</text>
+<text x="1380" y="770" class="body">Clear both flags each PCLK. If transfer_active and count = (D/2)-2:</text>
+<text x="1410" y="820" class="body">CPOL = CPHA and SCLK is low -> pulse rising-edge update flag.</text>
+<text x="1410" y="865" class="body">CPOL != CPHA and SCLK is high -> pulse falling-edge update flag.</text>
+<text x="1380" y="930" class="small">The count check is one PCLK count earlier than the SCLK toggle.</text>
+<text x="1380" y="975" class="small">For D=2, (D/2)-2 is -1, so the MOSI flag needs a special case.</text>
+
+<rect x="1340" y="1135" width="1050" height="300" rx="16" class="warn"/>
+<text x="1380" y="1185" class="warnText">Important code mismatch</text>
+<text x="1380" y="1235" class="warnText">The current MOSI conditions select the same edge type as the MISO</text>
+<text x="1380" y="1275" class="warnText">sample conditions. Standard SPI updates MOSI on the opposite edge.</text>
+<text x="1380" y="1340" class="small">Treat the waveform guide as the standard reference; review MOSI RTL.</text>
+</svg>

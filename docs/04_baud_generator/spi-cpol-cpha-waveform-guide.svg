@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" role="img" aria-labelledby="title desc">
   <title id="title">SPI CPOL and CPHA Waveform Guide</title>
-  <desc id="desc">Four SPI mode waveforms showing clock idle polarity and whether data is sampled or changed on each clock edge.</desc>
+  <desc id="desc">Reference waveforms for standard SPI modes 0 through 3, with a note that the current RTL MOSI edge selection does not match the opposite-edge reference.</desc>
   <defs>
     <marker id="sampleArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
       <path d="M0 0 L10 0 L5 10 z" fill="#d65b20"/>
@@ -19,12 +19,13 @@
       .footer-head { font: 700 24px Arial, sans-serif; fill: #15263d; }
       .footer { font: 400 21px Arial, sans-serif; fill: #34465d; }
       .tiny { font: 400 17px Arial, sans-serif; fill: #607087; }
+      .warning { font: 700 17px Arial, sans-serif; fill: #813b1c; }
     </style>
   </defs>
 
   <rect width="2400" height="1600" fill="#f3f6fa"/>
   <text class="title" x="90" y="92">SPI CLOCK &amp; DATA TIMING</text>
-  <text class="subtitle" x="92" y="142">CPOL sets the idle clock level. CPHA selects which edge samples the data.</text>
+  <text class="subtitle" x="92" y="142">Standard SPI reference: CPOL sets idle level; CPHA selects the sample edge.</text>
 
   <g transform="translate(1510 65)">
     <rect x="0" y="0" width="330" height="52" rx="16" fill="#fff1e8" stroke="#d65b20" stroke-width="2"/>
@@ -184,5 +185,6 @@
   <text class="footer" x="315" y="1458">CPOL = idle level: 0 low, 1 high</text>
   <text class="footer" x="900" y="1458">CPHA = first edge: 0 samples, 1 changes data</text>
   <text class="footer" x="315" y="1503">At each SAMPLE edge, data must be stable. The opposite edge is used to change/shift the next bit.</text>
-  <text class="tiny" x="2260" y="1570" text-anchor="end">SPI timing reference · S = sample/read · CHANGE = shift/launch</text>
+  <rect x="80" y="1548" width="2240" height="42" rx="12" fill="#fff1e8" stroke="#c15b28" stroke-width="2"/>
+  <text class="warning" x="100" y="1576">CURRENT RTL NOTE: MOSI edge conditions select the same edge type as MISO sampling; this differs from the opposite-edge timing shown above.</text>
 </svg>

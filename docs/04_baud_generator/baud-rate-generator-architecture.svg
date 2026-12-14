@@ -1,79 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500" role="img" aria-labelledby="title desc">
-<title id="title">Baud Rate Generator Block Diagram</title>
-<desc id="desc">Vertical central Baud_Rate_Generator block with labeled input arrows pointing inward from the left and output arrows pointing outward on the right.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1560" viewBox="0 0 2800 1560" role="img" aria-labelledby="title desc">
+<title id="title">Baud_Rate_Generator_block interface</title>
+<desc id="desc">Current baud generator ports, showing clock and configuration inputs on the left, outputs on the right, the transfer-active rule, and the MOSI edge-selection issue.</desc>
 <defs>
-  <marker id="inArrow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="strokeWidth"><path d="M1 1 L15 8 L1 15 Z" fill="#314d65"/></marker>
-  <marker id="outArrow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto" markerUnits="strokeWidth"><path d="M1 1 L15 8 L1 15 Z" fill="#147d86"/></marker>
+  <marker id="inArrow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M1 1 L15 8 L1 15 Z" fill="#314d65"/></marker>
+  <marker id="outArrow" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M1 1 L15 8 L1 15 Z" fill="#147d86"/></marker>
   <style>
-    .bg{fill:#ffffff}.block{fill:#a9d9d9;stroke:#315e70;stroke-width:4}.title{font:600 44px 'Segoe UI',Arial,sans-serif;fill:#17364f}.heading{font:600 26px 'Segoe UI',Arial,sans-serif;fill:#39556d}.port{font:500 26px 'Segoe UI',Arial,sans-serif;fill:#1e3446}.caption{font:400 19px 'Segoe UI',Arial,sans-serif;fill:#587187}.in{stroke:#314d65;stroke-width:4;fill:none;marker-end:url(#inArrow)}.out{stroke:#147d86;stroke-width:4;fill:none;marker-end:url(#outArrow)}.separator{stroke:#8dbfc2;stroke-width:2}
+    .bg{fill:#fff}.block{fill:#d9eeee;stroke:#315e70;stroke-width:4}.title{font:700 42px Arial,sans-serif;fill:#17364f}.head{font:700 26px Arial,sans-serif;fill:#39556d}.port{font:500 22px Arial,sans-serif;fill:#1e3446}.small{font:400 19px Arial,sans-serif;fill:#526c80}.in{stroke:#314d65;stroke-width:4;fill:none;marker-end:url(#inArrow)}.out{stroke:#147d86;stroke-width:4;fill:none;marker-end:url(#outArrow)}.warn{fill:#fff1e8;stroke:#c15b28;stroke-width:3}.warnText{font:600 19px Arial,sans-serif;fill:#813b1c}.note{fill:#eef3f8;stroke:#97aabd;stroke-width:2}
   </style>
 </defs>
-<rect class="bg" width="2400" height="1500"/>
-<text x="1200" y="92" text-anchor="middle" class="title">BAUD RATE GENERATOR — BLOCK DIAGRAM</text>
-<text x="1200" y="132" text-anchor="middle" class="caption">Module ports from Baud_Rate_Generator.v • block interface only</text>
+<rect class="bg" width="2800" height="1560"/>
+<text x="1400" y="70" text-anchor="middle" class="title">BAUD RATE GENERATOR - CURRENT RTL INTERFACE</text>
+<text x="1400" y="112" text-anchor="middle" class="small">Port names below match Baud_Rate_Generator_block.v</text>
 
-<!-- Main block -->
-<rect x="850" y="220" width="700" height="1120" rx="10" class="block"/>
-<text x="1200" y="715" text-anchor="middle" class="title" style="font-size:40px">Baud_Rate_Generator</text>
-<line x1="990" y1="755" x2="1410" y2="755" class="separator"/>
-<text x="1200" y="804" text-anchor="middle" class="caption">SPI baud-rate generator</text>
+<rect x="850" y="185" width="700" height="1080" rx="18" class="block"/>
+<text x="1200" y="665" text-anchor="middle" class="title" style="font-size:36px">Baud_Rate_Generator_block</text>
+<line x1="980" y1="710" x2="1420" y2="710" stroke="#8dbfc2" stroke-width="2"/>
+<text x="1200" y="765" text-anchor="middle" class="head">Divides PCLK to make SCLK</text>
+<text x="1200" y="810" text-anchor="middle" class="small">Counts PCLK cycles and makes edge-enable flags</text>
+<text x="1200" y="885" text-anchor="middle" class="small">D = (sppr + 1) x 2^(spr + 1)</text>
+<text x="1200" y="925" text-anchor="middle" class="small">SCLK toggles at count = (D / 2) - 1</text>
 
-<!-- Input heading -->
-<text x="110" y="202" class="heading">INPUTS</text>
-<!-- Input labels and arrows: arrowheads terminate at the block boundary -->
-<text x="110" y="307" class="port">PCLK</text>
-<path d="M360 299 H850" class="in"/>
+<text x="100" y="170" class="head">INPUTS</text>
+<text x="100" y="275" class="port">pclk</text><path d="M440 267 H850" class="in"/>
+<text x="100" y="375" class="port">P_aalreset</text><text x="270" y="375" class="small">active-low asynchronous reset</text><path d="M600 367 H850" class="in"/>
+<text x="100" y="475" class="port">ss</text><text x="160" y="475" class="small">active-low select</text><path d="M360 467 H850" class="in"/>
+<text x="100" y="575" class="port">sppr[2:0]</text><path d="M270 567 H850" class="in"/>
+<text x="100" y="675" class="port">spr[2:0]</text><path d="M250 667 H850" class="in"/>
+<text x="100" y="775" class="port">cpol</text><path d="M205 767 H850" class="in"/>
+<text x="100" y="875" class="port">cpha</text><path d="M205 867 H850" class="in"/>
+<text x="100" y="975" class="port">spiswai</text><text x="235" y="975" class="small">used in WAIT mode</text><path d="M430 967 H850" class="in"/>
+<text x="100" y="1075" class="port">spi_mode_i[1:0]</text><text x="330" y="1075" class="small">RUN=00, WAIT=01, STOP=10</text><path d="M650 1067 H850" class="in"/>
 
-<text x="110" y="407" class="port">PRESET_n</text>
-<text x="285" y="407" class="caption">active-low async reset</text>
-<path d="M590 399 H850" class="in"/>
+<text x="1715" y="170" class="head">OUTPUTS</text>
+<path d="M1550 290 H1830" class="out"/><text x="1870" y="298" class="port">sclk_o</text>
+<path d="M1550 410 H1830" class="out"/><text x="1870" y="418" class="port">BaudRateDivisor[11:0]</text>
+<path d="M1550 560 H1830" class="out"/><text x="1870" y="568" class="port">miso_sample_on_sclk_rising_o</text>
+<path d="M1550 675 H1830" class="out"/><text x="1870" y="683" class="port">miso_sample_on_sclk_falling_o</text>
+<path d="M1550 790 H1830" class="out"/><text x="1870" y="798" class="port">mosi_update_on_sclk_rising_o</text>
+<path d="M1550 905 H1830" class="out"/><text x="1870" y="913" class="port">mosi_update_on_sclk_falling_o</text>
+<text x="1870" y="1035" class="small">The four flags are one-PCLK-cycle enables.</text>
+<text x="1870" y="1070" class="small">They are not separate SCLK outputs.</text>
 
-<text x="110" y="507" class="port">ss_i</text>
-<text x="190" y="507" class="caption">active-low select</text>
-<path d="M385 499 H850" class="in"/>
+<rect x="100" y="1310" width="1120" height="180" rx="16" class="note"/>
+<text x="135" y="1355" class="head">When does the divider run?</text>
+<text x="135" y="1400" class="port">!ss AND (RUN OR (WAIT AND !spiswai))</text>
+<text x="135" y="1445" class="small">In RUN, spiswai does not stop this module.</text>
 
-<text x="110" y="607" class="port">spiswai_i</text>
-<path d="M295 599 H850" class="in"/>
-
-<text x="110" y="707" class="port">spi_mode_i[1:0]</text>
-<text x="352" y="707" class="caption">RUN=00, WAIT=01, STOP=10</text>
-<path d="M675 699 H850" class="in"/>
-
-<text x="110" y="807" class="port">cpol_i</text>
-<path d="M260 799 H850" class="in"/>
-
-<text x="110" y="907" class="port">cpha_i</text>
-<path d="M260 899 H850" class="in"/>
-
-<text x="110" y="1007" class="port">sppr_i[2:0]</text>
-<path d="M300 999 H850" class="in"/>
-
-<text x="110" y="1107" class="port">spr_i[2:0]</text>
-<path d="M280 1099 H850" class="in"/>
-
-<!-- Output heading -->
-<text x="1695" y="202" class="heading">OUTPUTS</text>
-<!-- Output labels and arrows: arrows originate at the block boundary and point outward -->
-<path d="M1550 365 H1940" class="out"/>
-<text x="1980" y="374" class="port">sclk_o</text>
-
-<path d="M1550 500 H1940" class="out"/>
-<text x="1980" y="509" class="port">BaudRateDivisor_o[11:0]</text>
-
-<path d="M1550 650 H1940" class="out"/>
-<text x="1980" y="659" class="port">miso_sample_on_sclk_rising_o</text>
-
-<path d="M1550 770 H1940" class="out"/>
-<text x="1980" y="779" class="port">miso_sample_on_sclk_falling_o</text>
-
-<path d="M1550 890 H1940" class="out"/>
-<text x="1980" y="899" class="port">mosi_update_on_sclk_rising_o</text>
-
-<path d="M1550 1010 H1940" class="out"/>
-<text x="1980" y="1019" class="port">mosi_update_on_sclk_falling_o</text>
-
-<!-- Port notes -->
-<text x="1695" y="1152" class="caption">sclk_o is the serial-clock output.</text>
-<text x="1695" y="1185" class="caption">The four miso/mosi signals are internal</text>
-<text x="1695" y="1218" class="caption">timing enables to the SPI shifter.</text>
+<rect x="1280" y="1310" width="1420" height="180" rx="16" class="warn"/>
+<text x="1320" y="1355" class="warnText">RTL review note: the current MOSI conditions choose the same edge type as MISO sampling.</text>
+<text x="1320" y="1400" class="warnText">The comments describe opposite edges, so the MOSI edge conditions need review.</text>
+<text x="1320" y="1445" class="small">See the mode table and current-code note in the beginner guide.</text>
 </svg>
