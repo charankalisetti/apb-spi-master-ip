@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1400" viewBox="0 0 2300 1400" role="img" aria-labelledby="title desc">
+<title id="title">SPI slave-select control block</title>
+<desc id="desc">Current RTL ports and the simple role of the SPI slave-select control block.</desc>
+<defs>
+  <marker id="arrowIn" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#365c7d"/></marker>
+  <marker id="arrowOut" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#16828a"/></marker>
+  <style>
+    .bg{fill:#f5f7fb}.title{font:700 48px Arial,sans-serif;fill:#17324d}.sub{font:400 24px Arial,sans-serif;fill:#50677d}.panel{fill:#fff;stroke:#d4dfea;stroke-width:2}.block{fill:#dff2f0;stroke:#286d75;stroke-width:4}.input{font:600 23px Arial,sans-serif;fill:#193c5a}.note{font:400 18px Arial,sans-serif;fill:#50677d}.output{font:600 22px Arial,sans-serif;fill:#125e67}.blockTitle{font:700 34px Arial,sans-serif;fill:#17324d}.body{font:400 22px Arial,sans-serif;fill:#314b62}.small{font:400 19px Arial,sans-serif;fill:#50677d}.warn{fill:#fff0e8;stroke:#c15b28;stroke-width:2}.warnText{font:600 21px Arial,sans-serif;fill:#813b1c}.inLine{stroke:#365c7d;stroke-width:4;marker-end:url(#arrowIn)}.outLine{stroke:#16828a;stroke-width:4;marker-end:url(#arrowOut)}
+  </style>
+</defs>
+<rect class="bg" width="2300" height="1400"/>
+<text x="1150" y="72" text-anchor="middle" class="title">SPI SLAVE-SELECT CONTROL</text>
+<text x="1150" y="116" text-anchor="middle" class="sub">Current interface from spi_slave_control_select.v</text>
+
+<rect x="60" y="160" width="2180" height="990" rx="24" class="panel"/>
+<text x="110" y="220" class="input">INPUTS</text>
+<text x="1800" y="220" class="output">OUTPUTS</text>
+
+<text x="120" y="310" class="input">Pclk</text><text x="260" y="310" class="note">counter clock</text>
+<line x1="400" y1="302" x2="800" y2="302" class="inLine"/>
+<text x="120" y="395" class="input">Preset_n</text><text x="260" y="395" class="note">active-low reset</text>
+<line x1="400" y1="387" x2="800" y2="387" class="inLine"/>
+<text x="120" y="480" class="input">mstr_in</text><text x="260" y="480" class="note">must be 1</text>
+<line x1="400" y1="472" x2="800" y2="472" class="inLine"/>
+<text x="120" y="565" class="input">spiswai_in</text><text x="290" y="565" class="note">gates WAIT mode</text>
+<line x1="440" y1="557" x2="800" y2="557" class="inLine"/>
+<text x="120" y="650" class="input">spi_mode_in[1:0]</text><text x="340" y="650" class="note">RUN=00, WAIT=01, STOP=10</text>
+<line x1="610" y1="642" x2="800" y2="642" class="inLine"/>
+<text x="120" y="735" class="input">send_data_in</text><text x="320" y="735" class="note">starts / restarts selection</text>
+<line x1="540" y1="727" x2="800" y2="727" class="inLine"/>
+<text x="120" y="820" class="input">BaudRateDivisor[11:0]</text><text x="390" y="820" class="note">Pclk cycles per full SCLK period</text>
+<line x1="670" y1="812" x2="800" y2="812" class="inLine"/>
+
+<rect x="800" y="270" width="720" height="650" rx="24" class="block"/>
+<text x="1160" y="390" text-anchor="middle" class="blockTitle">spi_slave_control_select</text>
+<line x1="930" y1="430" x2="1390" y2="430" stroke="#83b9b8" stroke-width="2"/>
+<text x="1160" y="505" text-anchor="middle" class="body">Counts Pclk cycles for one byte window</text>
+<text x="1160" y="560" text-anchor="middle" class="body">target = 8 x BaudRateDivisor</text>
+<text x="1160" y="635" text-anchor="middle" class="body">Controls the active-low peripheral select</text>
+<text x="1160" y="690" text-anchor="middle" class="body">Creates a one-Pclk completion flag</text>
+<text x="1160" y="785" text-anchor="middle" class="small">Does not carry the received data bits</text>
+
+<line x1="1520" y1="390" x2="1800" y2="390" class="outLine"/>
+<text x="1840" y="398" class="output">ss</text><text x="1840" y="430" class="note">0 = selected, 1 = idle</text>
+<line x1="1520" y1="560" x2="1800" y2="560" class="outLine"/>
+<text x="1840" y="568" class="output">tip_out</text><text x="1840" y="600" class="note">1 while ss is low</text>
+<line x1="1520" y1="730" x2="1800" y2="730" class="outLine"/>
+<text x="1840" y="738" class="output">receive_data_out</text><text x="1840" y="770" class="note">one-Pclk completion pulse</text>
+
+<rect x="100" y="990" width="2100" height="105" rx="18" class="warn"/>
+<text x="140" y="1034" class="warnText">Simple meaning:</text>
+<text x="330" y="1034" class="body">send_data_in starts the window; ss low selects the peripheral; receive_data_out says the byte window finished.</text>
+<text x="140" y="1072" class="small">tip_out = ~ss. The received byte travels through the shift-register data path, not through receive_data_out.</text>
+</svg>

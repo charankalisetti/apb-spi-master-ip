@@ -68,7 +68,7 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 		.send_data_in(send_data),
 		.BaudRateDivisor(brd),
 		.receive_data_out(rcv_data),
-		.ss_out(ss),
+		.ss(ss),
 		.tip_out(tip)
 	);
  

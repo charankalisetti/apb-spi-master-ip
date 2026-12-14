@@ -6,7 +6,7 @@ module spi_slave_control_select_tb;
 		reg send_data_in;
 		reg [11:0] BaudRateDivisor;
 		wire receive_data_out;
-		wire ss_out;
+		wire ss;
 		wire tip_out;
 		
 		
@@ -19,7 +19,7 @@ module spi_slave_control_select_tb;
 								.send_data_in(send_data_in),
 								.BaudRateDivisor(BaudRateDivisor),
 								.receive_data_out(receive_data_out),
-								.ss_out(ss_out),
+								.ss(ss),
 								.tip_out(tip_out)
 								);
 								

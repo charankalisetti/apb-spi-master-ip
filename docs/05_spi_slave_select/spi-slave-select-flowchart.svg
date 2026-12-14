@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" role="img" aria-labelledby="title desc">
+<title id="title">SPI slave-select current RTL flow</title>
+<desc id="desc">Pclk-by-Pclk flow for reset, mode gating, start request, count, select output, and receive completion flag.</desc>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#56718a"/></marker>
+  <style>
+    .bg{fill:#f5f7fb}.title{font:700 46px Arial,sans-serif;fill:#17324d}.sub{font:400 23px Arial,sans-serif;fill:#50677d}.lane{fill:#fff;stroke:#d4dfea;stroke-width:2}.box{fill:#eaf3ff;stroke:#3977bb;stroke-width:3}.decision{fill:#fff5df;stroke:#c27a17;stroke-width:3}.ok{fill:#e8f6ef;stroke:#27855f;stroke-width:3}.warn{fill:#fff0e8;stroke:#c15b28;stroke-width:3}.head{font:700 23px Arial,sans-serif;fill:#18364f}.body{font:400 19px Arial,sans-serif;fill:#263d53}.small{font:400 16px Arial,sans-serif;fill:#50677d}.warnText{font:600 18px Arial,sans-serif;fill:#813b1c}.line{fill:none;stroke:#56718a;stroke-width:4;marker-end:url(#arrow)}.yes{font:700 16px Arial,sans-serif;fill:#27855f}.no{font:700 16px Arial,sans-serif;fill:#a65b16}
+  </style>
+</defs>
+<rect class="bg" width="2400" height="1600"/>
+<text x="1200" y="64" text-anchor="middle" class="title">SPI SLAVE-SELECT CONTROL - CURRENT RTL FLOW</text>
+<text x="1200" y="104" text-anchor="middle" class="sub">The outputs and counter change on Pclk rising edges; reset is asynchronous and active low.</text>
+
+<rect x="55" y="140" width="1260" height="1390" rx="22" class="lane"/>
+<text x="95" y="190" class="head">Decision flow</text>
+<rect x="385" y="220" width="600" height="70" rx="15" class="box"/>
+<text x="685" y="265" text-anchor="middle" class="head">On each Pclk rising edge</text>
+<path d="M685 290 V320" class="line"/>
+
+<polygon points="685,320 845,385 685,450 525,385" class="decision"/>
+<text x="685" y="393" text-anchor="middle" class="head">Preset_n = 0?</text>
+<path d="M525 385 H390" class="line"/><text x="445" y="368" class="yes">YES</text>
+<rect x="100" y="315" width="290" height="145" rx="15" class="box"/>
+<text x="245" y="355" text-anchor="middle" class="head">Reset values</text>
+<text x="245" y="395" text-anchor="middle" class="body">ss=1, count=FFFF</text>
+<text x="245" y="428" text-anchor="middle" class="small">rcv=0, receive_data_out=0</text>
+<path d="M685 450 V490" class="line"/><text x="710" y="478" class="no">NO</text>
+
+<polygon points="685,490 900,575 685,660 470,575" class="decision"/>
+<text x="685" y="562" text-anchor="middle" class="head">Master and mode allow?</text>
+<text x="685" y="592" text-anchor="middle" class="small">mstr AND (RUN OR (WAIT AND !spiswai))</text>
+<path d="M900 575 H1010" class="line"/><text x="935" y="557" class="no">NO</text>
+<rect x="1010" y="495" width="250" height="160" rx="15" class="decision"/>
+<text x="1135" y="535" text-anchor="middle" class="head">Idle</text>
+<text x="1135" y="575" text-anchor="middle" class="body">ss=1</text>
+<text x="1135" y="612" text-anchor="middle" class="small">count=FFFF, rcv=0</text>
+<path d="M685 660 V695" class="line"/><text x="710" y="687" class="yes">YES</text>
+
+<polygon points="685,695 875,765 685,835 495,765" class="decision"/>
+<text x="685" y="773" text-anchor="middle" class="head">send_data_in = 1?</text>
+<path d="M495 765 H390" class="line"/><text x="425" y="748" class="yes">YES</text>
+<rect x="100" y="700" width="290" height="145" rx="15" class="ok"/>
+<text x="245" y="742" text-anchor="middle" class="head">Start / restart</text>
+<text x="245" y="782" text-anchor="middle" class="body">ss=0, count=0</text>
+<text x="245" y="817" text-anchor="middle" class="small">rcv=0</text>
+<path d="M685 835 V875" class="line"/><text x="710" y="862" class="no">NO</text>
+
+<polygon points="685,875 890,950 685,1025 480,950" class="decision"/>
+<text x="685" y="944" text-anchor="middle" class="head">count &lt;= target - 1?</text>
+<text x="685" y="974" text-anchor="middle" class="small">target = 8 x BaudRateDivisor</text>
+<path d="M480 950 H390" class="line"/><text x="410" y="933" class="yes">YES</text>
+<rect x="100" y="875" width="290" height="175" rx="15" class="box"/>
+<text x="245" y="915" text-anchor="middle" class="head">Keep selected</text>
+<text x="245" y="955" text-anchor="middle" class="body">count = count + 1</text>
+<text x="245" y="990" text-anchor="middle" class="small">ss=0; set rcv when</text>
+<text x="245" y="1020" text-anchor="middle" class="small">old count = target - 1</text>
+<path d="M890 950 H1010" class="line"/><text x="935" y="933" class="no">NO</text>
+<rect x="1010" y="865" width="250" height="185" rx="15" class="warn"/>
+<text x="1135" y="910" text-anchor="middle" class="head">Finish window</text>
+<text x="1135" y="950" text-anchor="middle" class="body">ss=1</text>
+<text x="1135" y="985" text-anchor="middle" class="small">count=FFFF; rcv=0</text>
+<text x="1135" y="1020" text-anchor="middle" class="small">receive_data_out gets</text>
+<text x="1135" y="1043" text-anchor="middle" class="small">the previous rcv value</text>
+
+<rect x="100" y="1110" width="1160" height="340" rx="18" class="lane"/>
+<text x="140" y="1160" class="head">Timing details to remember</text>
+<text x="140" y="1210" class="body">target = 8 x BaudRateDivisor. BaudRateDivisor=4 gives target=32.</text>
+<text x="140" y="1260" class="body">send_data_in high resets count to zero on every Pclk edge it stays high.</text>
+<text x="140" y="1310" class="body">After count reaches target, the next active edge raises ss.</text>
+<text x="140" y="1360" class="body">receive_data_out is registered from rcv, so it pulses on that finish edge.</text>
+<text x="140" y="1410" class="small">tip_out is always the inverse of ss.</text>
+
+<rect x="1360" y="140" width="985" height="1390" rx="22" class="lane"/>
+<text x="1400" y="190" class="head">What the three outputs mean</text>
+<rect x="1400" y="230" width="905" height="185" rx="16" class="box"/>
+<text x="1440" y="278" class="head">ss</text>
+<text x="1440" y="325" class="body">0 = peripheral selected; 1 = peripheral idle.</text>
+<text x="1440" y="370" class="small">This is the active-low chip-select line.</text>
+<rect x="1400" y="445" width="905" height="185" rx="16" class="box"/>
+<text x="1440" y="493" class="head">tip_out</text>
+<text x="1440" y="540" class="body">tip_out = ~ss, so it is high while selected.</text>
+<text x="1440" y="585" class="small">It is a simple combinational status signal.</text>
+<rect x="1400" y="660" width="905" height="220" rx="16" class="box"/>
+<text x="1440" y="708" class="head">receive_data_out</text>
+<text x="1440" y="755" class="body">A one-Pclk completion pulse, not the received byte.</text>
+<text x="1440" y="800" class="small">The data byte comes from the shift-register path.</text>
+<text x="1440" y="835" class="small">Its name is kept because it is the existing RTL port.</text>
+<rect x="1400" y="920" width="905" height="300" rx="16" class="warn"/>
+<text x="1440" y="970" class="head">One extra terminal check</text>
+<text x="1440" y="1020" class="body">The RTL counts through target, then checks it on</text>
+<text x="1440" y="1055" class="body">the next Pclk edge before raising ss.</text>
+<text x="1440" y="1110" class="small">For one start pulse, the low-select window therefore</text>
+<text x="1440" y="1140" class="small">includes a terminal-check cycle beyond target.</text>
+<text x="1440" y="1180" class="small">Check that this matches the intended system timing.</text>
+<rect x="1400" y="1260" width="905" height="190" rx="16" class="ok"/>
+<text x="1440" y="1310" class="head">State gating</text>
+<text x="1440" y="1355" class="body">RUN ignores spiswai; WAIT requires spiswai=0.</text>
+<text x="1440" y="1400" class="small">STOP and non-master mode keep the block idle.</text>
+</svg>

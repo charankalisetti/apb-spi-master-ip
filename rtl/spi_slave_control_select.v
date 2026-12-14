@@ -6,12 +6,12 @@ module spi_slave_control_select (
 		input send_data_in,
 		input [11:0]BaudRateDivisor,
 		output reg receive_data_out,
-		output reg ss_out,
+		output reg ss,
 		output tip_out );
 		
 		wire [15:0] target;
 		reg [15:0] count ;
-		assign tip_out = ~ss_out ;
+		assign tip_out = ~ss ;
 		reg rcv ;
 		assign target = 4'd8 * BaudRateDivisor ;
 		
@@ -19,7 +19,7 @@ module spi_slave_control_select (
 			begin
 				if(!Preset_n)
 					begin
-						ss_out <= 1'b1 ;
+						ss <= 1'b1 ;
 						count <= 16'hffff ;
 						rcv <= 1'b0;
 						receive_data_out <= 1'b0 ;
@@ -32,7 +32,7 @@ module spi_slave_control_select (
 								if(send_data_in)
 									begin 
 										rcv <= 1'b0 ;
-									  ss_out <= 1'b0 ;
+								  ss <= 1'b0 ;
 										count <= 16'b0 ;
 									end
 								else
@@ -40,7 +40,7 @@ module spi_slave_control_select (
 										if(count  <= target - 1'b1)
 											begin
 												count <= count + 1'b1 ;
-												ss_out <= 1'b0 ;
+											ss <= 1'b0 ;
 											    if(count == target - 1'b1)	
 													rcv <= 1'b1 ;
 												else 
@@ -52,14 +52,14 @@ module spi_slave_control_select (
 											begin	
 												rcv <= 1'b0 ;
 												count <= 16'hffff;
-												ss_out <= 1'b1;
+												ss <= 1'b1;
 											end
 													
 									end
 							end
 						else
 							begin 
-								ss_out <= 1'b1 ;
+								ss <= 1'b1 ;
 								count  <= 16'hffff;
 								rcv <= 1'b0;
 							end
