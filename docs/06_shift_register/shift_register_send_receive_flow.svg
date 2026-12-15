@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="960" viewBox="0 0 1500 960" role="img" aria-labelledby="title desc">
+  <title id="title">Shift-register send and receive flow</title>
+  <desc id="desc">Two parallel lanes show how the transmit byte is loaded and sent and how incoming MISO bits are sampled and exposed as a byte.</desc>
+  <defs>
+    <marker id="arr" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#475569"/></marker>
+    <style>
+      .title{font:700 34px Arial,sans-serif;fill:#10243a}.sub{font:20px Arial,sans-serif;fill:#475569}
+      .h{font:700 25px Arial,sans-serif;fill:#10243a}.t{font:19px Arial,sans-serif;fill:#24364b}
+      .s{font:16px Arial,sans-serif;fill:#475569}.tx{fill:#eff6ff;stroke:#3b82f6;stroke-width:2}
+      .rx{fill:#ecfdf3;stroke:#22a45a;stroke-width:2}.line{stroke:#475569;stroke-width:3;fill:none;marker-end:url(#arr)}
+    </style>
+  </defs>
+  <rect width="1500" height="960" fill="#f8fafc"/>
+  <text x="60" y="68" class="title">What happens during a byte transfer?</text>
+  <text x="60" y="105" class="sub">The upper and lower lanes happen at the same time.</text>
+  <rect x="55" y="145" width="1390" height="350" rx="24" fill="#f1f7ff" stroke="#bfdbfe" stroke-width="2"/>
+  <text x="90" y="190" class="h">A. Send a byte to the peripheral (MOSI)</text>
+  <rect x="100" y="245" width="260" height="115" rx="18" class="tx"/>
+  <text x="135" y="292" class="t">1. Put the byte on</text><text x="135" y="324" class="t">data_miso_in[7:0]</text>
+  <path d="M360 303 H435" class="line"/>
+  <rect x="450" y="245" width="260" height="115" rx="18" class="tx"/>
+  <text x="480" y="292" class="t">2. Raise send_data_in</text><text x="480" y="324" class="t">at a rising PCLK edge</text>
+  <path d="M710 303 H785" class="line"/>
+  <rect x="800" y="245" width="260" height="115" rx="18" class="tx"/>
+  <text x="835" y="292" class="t">3. Byte loads into</text><text x="835" y="324" class="t">shift_reg</text>
+  <path d="M1060 303 H1135" class="line"/>
+  <rect x="1150" y="245" width="250" height="115" rx="18" class="tx"/>
+  <text x="1185" y="292" class="t">4. Timing flag picks</text><text x="1185" y="324" class="t">one bit for mosi_out</text>
+  <text x="100" y="420" class="s">lsbfe_in = 1: indexes 0 to 7.  lsbfe_in = 0: transmit indexes 7 to 0.</text>
+  <text x="100" y="451" class="s">ss_in must be low for the transmit logic to update MOSI.</text>
+
+  <rect x="55" y="535" width="1390" height="350" rx="24" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
+  <text x="90" y="580" class="h">B. Receive a byte from the peripheral (MISO)</text>
+  <rect x="100" y="635" width="260" height="115" rx="18" class="rx"/>
+  <text x="135" y="682" class="t">1. Peripheral places</text><text x="135" y="714" class="t">one bit on miso_in</text>
+  <path d="M360 693 H435" class="line"/>
+  <rect x="450" y="635" width="260" height="115" rx="18" class="rx"/>
+  <text x="480" y="682" class="t">2. Receive flag says</text><text x="480" y="714" class="t">“save this bit now”</text>
+  <path d="M710 693 H785" class="line"/>
+  <rect x="800" y="635" width="260" height="115" rx="18" class="rx"/>
+  <text x="835" y="682" class="t">3. Bit is written into</text><text x="835" y="714" class="t">temp_reg at an index</text>
+  <path d="M1060 693 H1135" class="line"/>
+  <rect x="1150" y="635" width="250" height="115" rx="18" class="rx"/>
+  <text x="1185" y="682" class="t">4. receive_data_in</text><text x="1185" y="714" class="t">shows the byte outside</text>
+  <text x="100" y="810" class="s">MOSI sending and MISO receiving are separate jobs, so both lanes operate during one transfer.</text>
+  <text x="100" y="841" class="s">In this RTL, receive_data_in gates data_miso_out; the timing flags control when MISO is sampled.</text>
+</svg>
