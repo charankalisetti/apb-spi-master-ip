@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="920" viewBox="0 0 1500 920" role="img" aria-labelledby="title desc">
+  <title id="title">Shift-register bit order and counter indexes</title>
+  <desc id="desc">Shows the intended LSB-first and MSB-first transmit and receive index sequences, highlighting that the present MSB-first receive counter increments after starting at bit seven.</desc>
+  <defs>
+    <style>
+      .title{font:700 34px Arial,sans-serif;fill:#10243a}.sub{font:20px Arial,sans-serif;fill:#475569}
+      .head{font:700 22px Arial,sans-serif;fill:#10243a}.label{font:18px Arial,sans-serif;fill:#24364b}
+      .cell{fill:#fff;stroke:#94a3b8;stroke-width:2}.num{font:700 22px Arial,sans-serif;fill:#10243a}
+      .good{fill:#ecfdf3;stroke:#22a45a;stroke-width:2}.bad{fill:#fff1f2;stroke:#e11d48;stroke-width:2}
+      .note{font:17px Arial,sans-serif;fill:#475569}.warn{font:700 18px Arial,sans-serif;fill:#be123c}
+    </style>
+  </defs>
+  <rect width="1500" height="920" fill="#f8fafc"/>
+  <text x="60" y="68" class="title">Bit order: which bit number is used next?</text>
+  <text x="60" y="105" class="sub">The byte is labeled from bit 7 (left/MSB) down to bit 0 (right/LSB).</text>
+  <text x="110" y="165" class="head">Byte bit positions</text>
+  <g transform="translate(390,128)">
+    <rect x="0" y="0" width="92" height="58" class="cell"/><text x="36" y="38" class="num">7</text>
+    <rect x="92" y="0" width="92" height="58" class="cell"/><text x="128" y="38" class="num">6</text>
+    <rect x="184" y="0" width="92" height="58" class="cell"/><text x="220" y="38" class="num">5</text>
+    <rect x="276" y="0" width="92" height="58" class="cell"/><text x="312" y="38" class="num">4</text>
+    <rect x="368" y="0" width="92" height="58" class="cell"/><text x="404" y="38" class="num">3</text>
+    <rect x="460" y="0" width="92" height="58" class="cell"/><text x="496" y="38" class="num">2</text>
+    <rect x="552" y="0" width="92" height="58" class="cell"/><text x="588" y="38" class="num">1</text>
+    <rect x="644" y="0" width="92" height="58" class="cell"/><text x="680" y="38" class="num">0</text>
+  </g>
+
+  <text x="80" y="270" class="head">Transmit, LSB first</text>
+  <text x="80" y="302" class="note">lsbfe_in = 1</text>
+  <g transform="translate(390,235)">
+    <g><rect x="0" y="0" width="92" height="58" class="good"/><text x="36" y="38" class="num">0</text></g>
+    <g><rect x="92" y="0" width="92" height="58" class="good"/><text x="128" y="38" class="num">1</text></g>
+    <g><rect x="184" y="0" width="92" height="58" class="good"/><text x="220" y="38" class="num">2</text></g>
+    <g><rect x="276" y="0" width="92" height="58" class="good"/><text x="312" y="38" class="num">3</text></g>
+    <g><rect x="368" y="0" width="92" height="58" class="good"/><text x="404" y="38" class="num">4</text></g>
+    <g><rect x="460" y="0" width="92" height="58" class="good"/><text x="496" y="38" class="num">5</text></g>
+    <g><rect x="552" y="0" width="92" height="58" class="good"/><text x="588" y="38" class="num">6</text></g>
+    <g><rect x="644" y="0" width="92" height="58" class="good"/><text x="680" y="38" class="num">7</text></g>
+  </g>
+
+  <text x="80" y="385" class="head">Transmit, MSB first</text>
+  <text x="80" y="417" class="note">lsbfe_in = 0</text>
+  <g transform="translate(390,350)">
+    <g><rect x="0" y="0" width="92" height="58" class="good"/><text x="36" y="38" class="num">7</text></g>
+    <g><rect x="92" y="0" width="92" height="58" class="good"/><text x="128" y="38" class="num">6</text></g>
+    <g><rect x="184" y="0" width="92" height="58" class="good"/><text x="220" y="38" class="num">5</text></g>
+    <g><rect x="276" y="0" width="92" height="58" class="good"/><text x="312" y="38" class="num">4</text></g>
+    <g><rect x="368" y="0" width="92" height="58" class="good"/><text x="404" y="38" class="num">3</text></g>
+    <g><rect x="460" y="0" width="92" height="58" class="good"/><text x="496" y="38" class="num">2</text></g>
+    <g><rect x="552" y="0" width="92" height="58" class="good"/><text x="588" y="38" class="num">1</text></g>
+    <g><rect x="644" y="0" width="92" height="58" class="good"/><text x="680" y="38" class="num">0</text></g>
+  </g>
+
+  <text x="80" y="500" class="head">Receive, LSB first</text>
+  <text x="80" y="532" class="note">expected and coded</text>
+  <g transform="translate(390,465)">
+    <g><rect x="0" y="0" width="92" height="58" class="good"/><text x="36" y="38" class="num">0</text></g>
+    <g><rect x="92" y="0" width="92" height="58" class="good"/><text x="128" y="38" class="num">1</text></g>
+    <g><rect x="184" y="0" width="92" height="58" class="good"/><text x="220" y="38" class="num">2</text></g>
+    <g><rect x="276" y="0" width="92" height="58" class="good"/><text x="312" y="38" class="num">3</text></g>
+    <g><rect x="368" y="0" width="92" height="58" class="good"/><text x="404" y="38" class="num">4</text></g>
+    <g><rect x="460" y="0" width="92" height="58" class="good"/><text x="496" y="38" class="num">5</text></g>
+    <g><rect x="552" y="0" width="92" height="58" class="good"/><text x="588" y="38" class="num">6</text></g>
+    <g><rect x="644" y="0" width="92" height="58" class="good"/><text x="680" y="38" class="num">7</text></g>
+  </g>
+
+  <text x="80" y="615" class="head">Receive, MSB first</text>
+  <text x="80" y="647" class="note">current code after idle</text>
+  <g transform="translate(390,580)">
+    <g><rect x="0" y="0" width="92" height="58" class="bad"/><text x="36" y="38" class="num">7</text></g>
+    <g><rect x="92" y="0" width="92" height="58" class="bad"/><text x="128" y="38" class="num">0</text></g>
+    <g><rect x="184" y="0" width="92" height="58" class="bad"/><text x="220" y="38" class="num">1</text></g>
+    <g><rect x="276" y="0" width="92" height="58" class="bad"/><text x="312" y="38" class="num">2</text></g>
+    <g><rect x="368" y="0" width="92" height="58" class="bad"/><text x="404" y="38" class="num">3</text></g>
+    <g><rect x="460" y="0" width="92" height="58" class="bad"/><text x="496" y="38" class="num">4</text></g>
+    <g><rect x="552" y="0" width="92" height="58" class="bad"/><text x="588" y="38" class="num">5</text></g>
+    <g><rect x="644" y="0" width="92" height="58" class="bad"/><text x="680" y="38" class="num">6</text></g>
+  </g>
+  <text x="390" y="675" class="warn">Problem: count3 starts at 7, then the code increments it, wrapping to 0.</text>
+  <text x="390" y="710" class="note">Expected MSB-first receive indexes: 7, 6, 5, 4, 3, 2, 1, 0.</text>
+  <rect x="80" y="775" width="1340" height="95" rx="18" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="110" y="815" class="head">A counter is just a bit-position pointer.</text>
+  <text x="110" y="847" class="note">For eight bits, the wanted sequence visits every index 0 through 7 once, in the order selected by lsbfe_in.</text>
+</svg>
