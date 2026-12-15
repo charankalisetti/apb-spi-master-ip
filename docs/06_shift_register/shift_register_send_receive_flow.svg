@@ -27,7 +27,7 @@
   <rect x="1150" y="245" width="250" height="115" rx="18" class="tx"/>
   <text x="1185" y="292" class="t">4. Timing flag picks</text><text x="1185" y="324" class="t">one bit for mosi_out</text>
   <text x="100" y="420" class="s">lsbfe_in = 1: indexes 0 to 7.  lsbfe_in = 0: transmit indexes 7 to 0.</text>
-  <text x="100" y="451" class="s">ss_in must be low for the transmit logic to update MOSI.</text>
+  <text x="100" y="451" class="s">ss must be low for the transmit logic to update MOSI.</text>
 
   <rect x="55" y="535" width="1390" height="350" rx="24" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2"/>
   <text x="90" y="580" class="h">B. Receive a byte from the peripheral (MISO)</text>

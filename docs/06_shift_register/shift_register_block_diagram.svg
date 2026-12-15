@@ -19,7 +19,7 @@
   <rect x="55" y="145" width="385" height="650" class="box" fill="#fff" stroke="#cbd5e1"/>
   <text x="82" y="190" class="head">Signals entering the block</text>
   <text x="82" y="238" class="body">Control:</text>
-  <text x="102" y="270" class="body">pclk, preset_n, ss_in</text>
+  <text x="102" y="270" class="body">pclk, preset_n, ss</text>
   <text x="102" y="300" class="body">cpha_in, cpol_in, lsbfe_in</text>
   <text x="82" y="353" class="body">Transmit byte:</text>
   <text x="102" y="385" class="body">send_data_in</text>

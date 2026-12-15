@@ -19,7 +19,7 @@ The RTL calls this a “shift register,” but the current code mostly uses a bi
 
 The baud-rate generator makes short timing flags. The shift register uses those flags as **PCLK enables**: a flag tells it when to send or save a bit. The flag is not a separate clock.
 
-The slave-select control block supplies <code>ss_in</code>. In this design, <code>ss_in = 0</code> means the peripheral is selected and a transfer is active.
+The slave-select control block supplies <code>ss</code>. In this design, <code>ss = 0</code> means the peripheral is selected and a transfer is active.
 
 In the current shifter, when <code>cpha_in</code> equals <code>cpol_in</code>, it listens to the rising-edge flags. When they differ, it listens to the falling-edge flags. The baud generator creates the flags; this block only chooses which ones to use.
 
@@ -35,7 +35,7 @@ These are the port names in the current <code>shift_register</code> module. Keep
 |---|---:|---|
 | <code>pclk</code> | 1 | The fast internal clock. The block checks its controls on each rising edge of this clock. |
 | <code>preset_n</code> | 1 | Active-low reset. <code>0</code> resets the block; <code>1</code> lets it operate. |
-| <code>ss_in</code> | 1 | Active-low peripheral select. <code>0</code> means selected; <code>1</code> means not selected. |
+| <code>ss</code> | 1 | Active-low peripheral select. <code>0</code> means selected; <code>1</code> means not selected. |
 | <code>send_data_in</code> | 1 | When high at a PCLK edge, load the byte on <code>data_miso_in</code> into the transmit register. |
 | <code>data_miso_in</code> | 8 | The whole byte to send out on MOSI. Despite the name, this is the transmit-byte input in this RTL. |
 | <code>lsbfe_in</code> | 1 | Chooses bit order: <code>1</code> sends/receives least-significant bit first; <code>0</code> selects most-significant-bit-first logic. |
@@ -58,7 +58,7 @@ These are the port names in the current <code>shift_register</code> module. Keep
 
 1. The master puts a byte on <code>data_miso_in</code>.
 2. When <code>send_data_in</code> is high on a rising <code>pclk</code> edge, the block copies all eight bits into <code>shift_reg</code>.
-3. When the selected MOSI timing flag is seen while <code>ss_in</code> is low, the block puts one selected bit on <code>mosi_out</code>.
+3. When the selected MOSI timing flag is seen while <code>ss</code> is low, the block puts one selected bit on <code>mosi_out</code>.
 4. <code>lsbfe_in</code> chooses which bit index is selected first.
 
 For the byte <code>8'b10110010</code>:
@@ -83,7 +83,7 @@ The send and receive paths run in separate clocked blocks, so they can send and 
 
 ![Bit indexes used by the transmit and receive counters](shift_register_bit_order.svg)
 
-The transmit indexes follow the requested order in the normal sequence. The receive MSB-first path does not currently follow the normal descending sequence; the diagram marks what the code does.
+The transmit and receive indexes follow the selected bit order: <code>0</code> through <code>7</code> for LSB-first and <code>7</code> through <code>0</code> for MSB-first.
 
 ## 7. What the current code actually does
 
@@ -93,30 +93,13 @@ These are code observations, not assumptions about what the block was intended t
 
 <code>count</code>, <code>count1</code>, <code>count2</code>, and <code>count3</code> are all 3 bits wide. They can hold only <code>0</code> through <code>7</code>.
 
-- <code>count &lt;= 3'd7</code> is always true for a 3-bit unsigned counter.
-- <code>count1 &gt;= 3'd0</code> and <code>count3 &gt;= 3'd0</code> are also always true.
-
-So these checks do not stop a counter after eight bits. Incrementing past 7 wraps to 0; decrementing below 0 wraps to 7. The transmit path can repeat the byte's bit positions while <code>ss_in</code> stays low. There is no separate “byte complete” stop in these counter checks.
-
-The transmit counters are set on reset, but they are not reset when <code>ss_in</code> goes high. If a transfer stops partway through a byte, the next selected transfer can continue from the saved bit index.
-
-### The receive MSB-first counter has a sequence problem
-
-For <code>lsbfe_in = 0</code>, the receive path writes to <code>temp_reg[count3]</code> but increments <code>count3</code>. While <code>ss_in</code> is high, the code sets <code>count3</code> to 7. If it has had that idle clock, the receive indexes go <code>7, 0, 1, 2, 3, 4, 5, 6</code>; expected MSB-first byte order would normally go <code>7, 6, 5, 4, 3, 2, 1, 0</code>.
-
-### Deselect does not clear the entire receive byte
-
-When <code>ss_in</code> is high, the code clears only the bits at the current <code>count2</code> and <code>count3</code> indexes, then resets those counters. It does not clear all eight <code>temp_reg</code> bits in that branch. Old bits can remain stored until overwritten. <code>data_miso_out</code> is hidden as zero whenever <code>receive_data_in</code> is low.
-
-### A repeated reset assignment
-
-The reset branch assigns <code>temp_reg &lt;= 8'b0;</code> twice. The second assignment has no additional effect; one assignment is enough.
+The counters advance once per timing flag and naturally wrap after eight bit positions. They reset at the start of a new transfer; the MSB-first receive counter counts downward from bit 7 to bit 0. When <code>ss</code> goes high, the completed receive byte is kept for APB to read. A new <code>send_data_in</code> clears it for the next transfer.
 
 ## 8. Integration issue: instance port names
 
-The module's actual port names are <code>preset_n</code>, <code>ss_in</code>, <code>cpha_in</code>, and <code>cpol_in</code>. The current named-port connections in both <code>rtl/spi_top.v</code> and the active <code>tb/shift_register_tb.v</code> instead use <code>.P_aalreset</code>, <code>.ss</code>, <code>.cpha</code>, and <code>.cpol</code> for the shift-register instance.
+The module's actual port names are <code>preset_n</code>, <code>ss</code>, <code>cpha_in</code>, and <code>cpol_in</code>. The current named-port connections in both <code>rtl/spi_top.v</code> and the active <code>tb/shift_register_tb.v</code> now match <code>ss</code>, but still use <code>.P_aalreset</code>, <code>.cpha</code>, and <code>.cpol</code> for the other three ports.
 
-Named port connections must match the port names declared by the module. These four names do not match, so the shift-register instance is expected to fail elaboration in a simulator until those connections are aligned. This guide does not edit the RTL or its instances.
+Named port connections must match the port names declared by the module. Those three names still do not match, so the shift-register instance is expected to fail elaboration in a simulator until the connections are aligned. This guide does not edit the RTL or its instances.
 
 The top-level connections otherwise show the intended data path:
 
@@ -137,11 +120,11 @@ One related point to review in the baud generator: its comments say MOSI changes
 | <code>mosi_out</code> | One outgoing bit at a time. |
 | <code>miso_in</code> | One incoming bit at a time. |
 | <code>*_sclk*</code> inputs | PCLK timing flags that say “send/save a bit now.” |
-| <code>ss_in = 0</code> | The peripheral is selected. |
+| <code>ss = 0</code> | The peripheral is selected. |
 | <code>receive_data_in = 1</code> | Show the saved byte on <code>data_miso_out</code>. |
 
 ## 10. Plain-language summary
 
-The block loads a whole byte, sends its bits one at a time on MOSI, and saves incoming MISO bits into another byte. MOSI sending and MISO receiving happen together. The baud generator's flags tell it when to work, and <code>ss_in</code> tells it whether the peripheral is selected.
+The block loads a whole byte, sends its bits one at a time on MOSI, and saves incoming MISO bits into another byte. MOSI sending and MISO receiving happen together. The baud generator's flags tell it when to work, and <code>ss</code> tells it whether the peripheral is selected.
 
-The present RTL has integration port-name mismatches and counter/receive-order issues described above. Those should be addressed before treating the block as a verified byte-transfer implementation.
+The present RTL still has integration port-name mismatches and depends on the baud generator's MOSI timing flags. Those should be addressed before treating the full block integration as verified.
