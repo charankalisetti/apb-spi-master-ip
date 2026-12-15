@@ -137,7 +137,7 @@ always @(posedge pclk or negedge P_aalreset)
 endmodule
 
  
- // close the existing MISO timing always block
+
 
 // Update MOSI on the edge opposite the MISO sample edge.
 // The first MOSI bit must be loaded by the transmit shifter before its
@@ -147,9 +147,3 @@ endmodule
 // Pulse its update flag on the SCLK edge opposite the MISO sample edge.
 // Modes 1 and 2 update MOSI on rising edges; modes 0 and 3 update on falling.
 
-	// CPOL != CPHA selects SPI modes 1 and 2: 
-		// MISO is sampled on the falling SCLK edge.
-		// Sample receive data from the slave on the falling SCLK edge.
-		// Before SCLK changes from 1 to 0 (a falling edge), its current value is 1.
-        // This condition detects that edge so the receiver can sample MISO.
-		

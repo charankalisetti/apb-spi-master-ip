@@ -53,4 +53,18 @@ endmodule
 
 
 
+/*
+Master and slave are the two roles in an SPI transfer.
+Role	What it does
+Master	Starts the transfer, makes the SCLK clock, and pulls SS low to choose a slave device. 
+It sends bits on MOSI and reads bits on MISO.
+Slave	Waits for the master to select it with SS low. It follows the master’s SCLK, reads MOSI, and sends replies on MISO.
 
+
+Think of the master as the person who starts a conversation and sets its pace. The slave waits to be called and then replies.
+
+In your project, the SPI block is designed to act as a master:
+ it creates SCLK and drives ss to select an external peripheral. 
+ Setting mstr low makes this control block stay idle; 
+ it does not make this RTL operate as an SPI slave.
+ */
