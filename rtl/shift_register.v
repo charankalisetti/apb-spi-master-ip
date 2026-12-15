@@ -1,7 +1,7 @@
 module shift_register(
 	input pclk,
 	input preset_n,
-	input ss_in,
+	input ss,
 	input send_data_in,
 	input lsbfe_in,
 	input cpha_in,
@@ -60,7 +60,7 @@ module shift_register(
 			count1   <= 3'd7;
 			mosi_out <= lsbfe_in ? data_miso_in[0] : data_miso_in[7];
 		end
-		else if (ss_in) begin
+		else if (ss) begin
 			// When the peripheral is not selected, return MOSI and indexes to idle.
 			count    <= 3'd0;
 			count1   <= 3'd7;
@@ -91,7 +91,7 @@ module shift_register(
 			count2   <= 3'd0;
 			count3   <= 3'd7;
 		end
-		else if (ss_in) begin
+		else if (ss) begin
 			// Keep the completed byte for APB to read; reset only the bit indexes.
 			count2 <= 3'd0;
 			count3 <= 3'd7;
