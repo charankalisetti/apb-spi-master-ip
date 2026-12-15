@@ -36,7 +36,7 @@ module spi_slave_control_select (
                     // Start flag only: ss selects the peripheral; MOSI carries the byte.
                     ss    <= 1'b0;
                     count <= 16'b0;
-                end else if (count <= target - 1'b1) begin
+                end else if (count < target - 1'b1) begin
                     // Keep counting until the byte-transfer target is reached.
                     count <= count + 1'b1;
                     ss    <= 1'b0;

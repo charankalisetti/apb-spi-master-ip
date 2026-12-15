@@ -71,7 +71,7 @@ module spi_slave_control_select_tb;
 				reset;
 				BaudRateDivisor=12'd4;
 				stimulus;
-				#500;
+				#3000;
 				$finish;
 			end
 endmodule
