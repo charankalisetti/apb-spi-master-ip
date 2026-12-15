@@ -13,8 +13,10 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 	wire tip,mstr;
 	wire [2:0] sppr,spr;
 	wire [1:0] spi_mode;
-	wire miso_recieve_sclk_o,miso_recieve_sclk0_o;
-	wire mosi_send_sclk_o,mosi_send_sclk0_o;
+	wire miso_sample_on_sclk_rising;
+	wire miso_sample_on_sclk_falling;
+	wire mosi_update_on_sclk_rising;
+	wire mosi_update_on_sclk_falling;
 	wire [11:0] brd;
 	wire [7:0] data_mosi;
 	wire [7:0] data_miso;
@@ -31,10 +33,10 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 		.cpha(cpha),
 		.ss(ss),
 		.sclk_o(sclk),
-		.miso_sample_on_sclk_rising_o(miso_recieve_sclk_o),
-		.miso_sample_on_sclk_falling_o(miso_recieve_sclk0_o),
-		.mosi_update_on_sclk_rising_o(mosi_send_sclk_o),
-		.mosi_update_on_sclk_falling_o(mosi_send_sclk0_o),
+		.miso_sample_on_sclk_rising_o(miso_sample_on_sclk_rising),
+		.miso_sample_on_sclk_falling_o(miso_sample_on_sclk_falling),
+		.mosi_update_on_sclk_rising_o(mosi_update_on_sclk_rising),
+		.mosi_update_on_sclk_falling_o(mosi_update_on_sclk_falling),
 		.BaudRateDivisor(brd)
 	);
  
@@ -47,10 +49,10 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 		.lsbfe_in(lsbfe),
 		.cpha(cpha),
 		.cpol(cpol),
-		.mosi_send_sclk_in(mosi_send_sclk_o),
-		.mosi_send_sclk0_in(mosi_send_sclk0_o),
-		.miso_receive_sck_in(miso_recieve_sclk_o),
-		.miso_receive_sclk0_in(miso_recieve_sclk0_o),
+		.mosi_update_on_sclk_rising_i(mosi_update_on_sclk_rising),
+		.mosi_update_on_sclk_falling_i(mosi_update_on_sclk_falling),
+		.miso_sample_on_sclk_rising_i(miso_sample_on_sclk_rising),
+		.miso_sample_on_sclk_falling_i(miso_sample_on_sclk_falling),
 		.data_miso_in(data_mosi),
 		.miso_in(miso),
 		.receive_data_in(rcv_data),
@@ -63,8 +65,8 @@ module spi_top(pclk,presetn,paddr,pwrite,psel,penable,pwdata,miso,ss,sclk,spi_in
 		.Pclk(pclk),
 		.Preset_n(presetn),
 		.mstr_in(mstr),
-		.spiswai(spi_swai),
-		.spi_mode_i(spi_mode),
+		.spiswai_in(spi_swai),
+		.spi_mode_in(spi_mode),
 		.send_data_in(send_data),
 		.BaudRateDivisor(brd),
 		.receive_data_out(rcv_data),

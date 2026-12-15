@@ -6,10 +6,10 @@
 	reg lsbfe_in;
 	reg cpha_in;
 	reg cpol_in;
-	reg mosi_send_sclk_in;   
-	reg mosi_send_sclk0_in;
-	reg miso_receive_sclk_in;  
-	reg miso_receive_sclk0_in; 
+	reg mosi_update_on_sclk_rising_i;   
+	reg mosi_update_on_sclk_falling_i;
+	reg miso_sample_on_sclk_rising_i;  
+	reg miso_sample_on_sclk_falling_i; 
 	reg [7:0] data_mosi_in;
 	reg miso_in;
 	reg receive_data_in;
@@ -26,11 +26,11 @@
 							.send_data_in(sane_data_in),
 							.lsbfe_in(lsbfe_in),
 							.cpha(cpha_in),
-							.cpol(cpha_in),
-							.mosi_send_sclk_in(mosi_send_sclk_in),
-							.mosi_send_sclk0_in(mosi_send_sclk0_in),
-							.miso_receive_sck_in(miso_receive_sck_in),
-							.miso_receive_sck0_in(miso_receive_sck0_in),
+							.cpol(cpol_in),
+							.mosi_update_on_sclk_rising_i(mosi_update_on_sclk_rising_i),
+							.mosi_update_on_sclk_falling_i(mosi_update_on_sclk_falling_i),
+							.miso_sample_on_sclk_rising_i(miso_sample_on_sclk_rising_i),
+							.miso_sample_on_sclk_falling_i(miso_sample_on_sclk_falling_i),
 							.data_miso_in(data_miso_in),
 							.miso_in(miso_in),
 							.receive_data_in(receive_data_in),
@@ -44,10 +44,10 @@
 	reg spiswai_in;
 	reg [2:0] sppr_in ,spr_in ;
 	wire sclk_out ;
-	wire  miso_receive_pos_sclk_out;
-	wire miso_receive_neg_sclk_out;
-	wire mosi_send_pos_sclk_out;
-	wire  mosi_send_neg_sclk_out;
+	wire  miso_sample_on_sclk_rising_o;
+	wire miso_sample_on_sclk_falling_o;
+	wire mosi_update_on_sclk_rising_o;
+	wire  mosi_update_on_sclk_falling_o;
 	wire [11:0] BaudRateDivisor_out;
 	
 	
@@ -57,8 +57,8 @@
 						  .sppr(sppr_in),
 						  .spr(spr_in),
 						  .sclk_o(sclk_out),
-						  .miso_sample_on_sclk_rising_o(miso_receive_pos_sclk_out),
-						  .miso_sample_on_sclk_falling_o(miso_receive_neg_sclk_out),
+						  .miso_sample_on_sclk_rising_o(miso_sample_on_sclk_rising_o),
+						  .miso_sample_on_sclk_falling_o(miso_sample_on_sclk_falling_o),
 						  .mosi_update_on_sclk_rising_o(miso_send_pos_sclk_out),
 						  .mosi_update_on_sclk_falling_o(miso_send_neg_sclk_out),
 						  .BaudRateDivisor(BaudRateDivisor_out)
@@ -72,17 +72,17 @@
 	
 always @(*) begin
 		if(!preset_n) begin
-			mosi_send_sclk_in = 1'b0;
-			mosi_send_sclk0_in = 1'b0;
-			miso_receive_sclk_in = 1'b0;
-			miso_receive_sclk0_in = 1'b0;
+			mosi_update_on_sclk_rising_i = 1'b0;
+			mosi_update_on_sclk_falling_i = 1'b0;
+			miso_sample_on_sclk_rising_i = 1'b0;
+			miso_sample_on_sclk_falling_i = 1'b0;
 		end
 		
 		else begin
-			mosi_send_sclk_in = mosi_send_pos_sclk_out;
-			mosi_send_sclk0_in= mosi_send_neg_sclk_out;
-			miso_receive_sclk_in = miso_receive_pos_sclk_out;
-			miso_receive_sclk0_in = miso_receive_neg_sclk_out;
+			mosi_update_on_sclk_rising_i = mosi_update_on_sclk_rising_o;
+			mosi_update_on_sclk_falling_i= mosi_update_on_sclk_falling_o;
+			miso_sample_on_sclk_rising_i = miso_sample_on_sclk_rising_o;
+			miso_sample_on_sclk_falling_i = miso_sample_on_sclk_falling_o;
 		end
 	end	
 	
@@ -96,10 +96,10 @@ always @(*) begin
 			lsbfe_in= 1'b0;
 			cpha_in= 1'b0 ;
 			cpol_in= 1'b0;
-			mosi_send_sclk_in= 1'b0;
-			mosi_send_sclk0_in= 1'b0;
-			miso_receive_sclk_in = 1'b0;
-			miso_receive_sclk0_in = 1'b0;
+			mosi_update_on_sclk_rising_i= 1'b0;
+			mosi_update_on_sclk_falling_i= 1'b0;
+			miso_sample_on_sclk_rising_i = 1'b0;
+			miso_sample_on_sclk_falling_i = 1'b0;
 			data_mosi_in = 1'b0;
 			miso_in = 1'b0;
 			receive_data_in = 1'b0;
@@ -185,8 +185,8 @@ module shift_register_tb();
 	reg pclk, preset_n, ss_in;
 	reg send_data_in, lsbfe_in;
 	reg cpha_in, cpol_in;
-	reg mosi_send_sclk_in, mosi_send_sclk0_in;
-	reg miso_receive_sclk_in, miso_receive_sclk0_in;
+	reg mosi_update_on_sclk_rising_i, mosi_update_on_sclk_falling_i;
+	reg miso_sample_on_sclk_rising_i, miso_sample_on_sclk_falling_i;
 	reg [7:0] data_mosi_in;
 	reg miso_in, receive_data_in;
 
@@ -195,8 +195,8 @@ module shift_register_tb();
 
 
 	shift_register DUT (.pclk(pclk), .P_aalreset(preset_n), .ss(ss_in), .send_data_in(send_data_in), .lsbfe_in(lsbfe_in), .cpha(cpha_in), .cpol(cpol_in),
-														.mosi_send_sclk_in(mosi_send_sclk_in), .mosi_send_sclk0_in(mosi_send_sclk0_in),
-														.miso_receive_sck_in(miso_receive_sclk_in), .miso_receive_sclk0_in(miso_receive_sclk0_in),
+														.mosi_update_on_sclk_rising_i(mosi_update_on_sclk_rising_i), .mosi_update_on_sclk_falling_i(mosi_update_on_sclk_falling_i),
+														.miso_sample_on_sclk_rising_i(miso_sample_on_sclk_rising_i), .miso_sample_on_sclk_falling_i(miso_sample_on_sclk_falling_i),
 														.data_miso_in(data_mosi_in), .miso_in(miso_in), .receive_data_in(receive_data_in), .mosi_out(mosi_out), .data_miso_out(data_miso_out));
 
 	reg [1:0] spi_mode_in;
@@ -204,14 +204,14 @@ module shift_register_tb();
 	reg [2:0] sppr_in, spr_in;
 
 	wire sclk_out;
-	wire miso_receive_pos_sclk_out, miso_receive_neg_sclk_out;
-	wire mosi_send_pos_sclk_out, mosi_send_neg_sclk_out;
+	wire miso_sample_on_sclk_rising_o, miso_sample_on_sclk_falling_o;
+	wire mosi_update_on_sclk_rising_o, mosi_update_on_sclk_falling_o;
 	wire [11:0] BaudRateDivisor_out;
 
 
 	Baud_Rate_Generator_block BR (.pclk(pclk), .P_aalreset(preset_n), .spi_mode_i(spi_mode_in), .spiswai(spiswai_in), .sppr(sppr_in), .spr(spr_in),
-											.cpol(cpol_in), .cpha(cpha_in), .ss(ss_in), .sclk_o(sclk_out), .miso_sample_on_sclk_rising_o(miso_receive_pos_sclk_out),
-											.miso_sample_on_sclk_falling_o(miso_receive_neg_sclk_out), .mosi_update_on_sclk_rising_o(mosi_send_pos_sclk_out), .mosi_update_on_sclk_falling_o(mosi_send_neg_sclk_out),
+											.cpol(cpol_in), .cpha(cpha_in), .ss(ss_in), .sclk_o(sclk_out), .miso_sample_on_sclk_rising_o(miso_sample_on_sclk_rising_o),
+											.miso_sample_on_sclk_falling_o(miso_sample_on_sclk_falling_o), .mosi_update_on_sclk_rising_o(mosi_update_on_sclk_rising_o), .mosi_update_on_sclk_falling_o(mosi_update_on_sclk_falling_o),
 											.BaudRateDivisor(BaudRateDivisor_out));
 
 	initial begin
@@ -221,17 +221,17 @@ module shift_register_tb();
 
 	always @(*) begin
 		if(!preset_n) begin
-			mosi_send_sclk_in = 1'b0;
-			mosi_send_sclk0_in = 1'b0;
-			miso_receive_sclk_in = 1'b0;
-			miso_receive_sclk0_in = 1'b0;
+			mosi_update_on_sclk_rising_i = 1'b0;
+			mosi_update_on_sclk_falling_i = 1'b0;
+			miso_sample_on_sclk_rising_i = 1'b0;
+			miso_sample_on_sclk_falling_i = 1'b0;
 		end
 
 		else begin
-			mosi_send_sclk_in = mosi_send_pos_sclk_out;
-			mosi_send_sclk0_in = mosi_send_neg_sclk_out;
-			miso_receive_sclk_in = miso_receive_pos_sclk_out;
-			miso_receive_sclk0_in = miso_receive_neg_sclk_out;
+			mosi_update_on_sclk_rising_i = mosi_update_on_sclk_rising_o;
+			mosi_update_on_sclk_falling_i = mosi_update_on_sclk_falling_o;
+			miso_sample_on_sclk_rising_i = miso_sample_on_sclk_rising_o;
+			miso_sample_on_sclk_falling_i = miso_sample_on_sclk_falling_o;
 		end
 	end
 
@@ -252,10 +252,10 @@ module shift_register_tb();
 			lsbfe_in = 1'b1;
 			cpha_in = 1'b0;
 			cpol_in = 1'b0;
-			mosi_send_sclk_in = 1'b0;
-			mosi_send_sclk0_in = 1'b0;
-			miso_receive_sclk_in = 1'b0;
-			miso_receive_sclk0_in = 1'b0;
+			mosi_update_on_sclk_rising_i = 1'b0;
+			mosi_update_on_sclk_falling_i = 1'b0;
+			miso_sample_on_sclk_rising_i = 1'b0;
+			miso_sample_on_sclk_falling_i = 1'b0;
 			data_mosi_in = 8'b0;
 			miso_in = 1'b0;
 			receive_data_in = 1'b0;

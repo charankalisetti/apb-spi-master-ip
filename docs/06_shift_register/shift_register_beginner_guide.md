@@ -21,7 +21,7 @@ The baud-rate generator makes short timing flags. The shift register uses those 
 
 The slave-select control block supplies <code>ss</code>. In this design, <code>ss = 0</code> means the peripheral is selected and a transfer is active.
 
-In the current shifter, when <code>cpha_in</code> equals <code>cpol_in</code>, it listens to the rising-edge flags. When they differ, it listens to the falling-edge flags. The baud generator creates the flags; this block only chooses which ones to use.
+In the current shifter, when <code>cpha</code> equals <code>cpol</code>, it listens to the rising-edge flags. When they differ, it listens to the falling-edge flags. The baud generator creates the flags; this block only chooses which ones to use.
 
 ![Sending and receiving flow](shift_register_send_receive_flow.svg)
 
@@ -34,16 +34,16 @@ These are the port names in the current <code>shift_register</code> module. Keep
 | Port | Width | Simple meaning |
 |---|---:|---|
 | <code>pclk</code> | 1 | The fast internal clock. The block checks its controls on each rising edge of this clock. |
-| <code>preset_n</code> | 1 | Active-low reset. <code>0</code> resets the block; <code>1</code> lets it operate. |
+| <code>P_aalreset</code> | 1 | Active-low reset. <code>0</code> resets the block; <code>1</code> lets it operate. This spelling matches the baud generator. |
 | <code>ss</code> | 1 | Active-low peripheral select. <code>0</code> means selected; <code>1</code> means not selected. |
 | <code>send_data_in</code> | 1 | When high at a PCLK edge, load the byte on <code>data_miso_in</code> into the transmit register. |
 | <code>data_miso_in</code> | 8 | The whole byte to send out on MOSI. Despite the name, this is the transmit-byte input in this RTL. |
 | <code>lsbfe_in</code> | 1 | Chooses bit order: <code>1</code> sends/receives least-significant bit first; <code>0</code> selects most-significant-bit-first logic. |
-| <code>cpha_in</code>, <code>cpol_in</code> | 1 each | SPI clock-format settings used to choose which timing flag the block follows. |
-| <code>mosi_send_sclk_in</code> | 1 | Timing flag used by this RTL for the rising-SCLK send case. |
-| <code>mosi_send_sclk0_in</code> | 1 | Timing flag used by this RTL for the falling-SCLK send case. |
-| <code>miso_receive_sck_in</code> | 1 | Timing flag used for the rising-SCLK receive case. The port has <code>sck</code> in its name; that spelling is in the RTL. |
-| <code>miso_receive_sclk0_in</code> | 1 | Timing flag used for the falling-SCLK receive case. |
+| <code>cpha</code>, <code>cpol</code> | 1 each | SPI clock-format settings. These spellings match the baud generator. |
+| <code>mosi_update_on_sclk_rising_i</code> | 1 | Input flag from the baud generator; tells the shifter when to update MOSI for a rising SCLK edge. The generator's matching output ends in <code>_o</code>. |
+| <code>mosi_update_on_sclk_falling_i</code> | 1 | Input flag from the baud generator; tells the shifter when to update MOSI for a falling SCLK edge. |
+| <code>miso_sample_on_sclk_rising_i</code> | 1 | Input flag from the baud generator; tells the shifter when to sample MISO for a rising SCLK edge. |
+| <code>miso_sample_on_sclk_falling_i</code> | 1 | Input flag from the baud generator; tells the shifter when to sample MISO for a falling SCLK edge. |
 | <code>miso_in</code> | 1 | The serial bit coming from the peripheral. |
 | <code>receive_data_in</code> | 1 | Makes the stored receive byte visible on <code>data_miso_out</code> while high. It does not itself sample MISO. |
 
@@ -75,7 +75,7 @@ The first bit's exact time also depends on the timing flags from the baud-rate g
 3. The block writes the bit into <code>temp_reg</code> at the position selected by its receive counter.
 4. When <code>receive_data_in</code> goes high, <code>data_miso_out</code> shows <code>temp_reg</code>. When it is low, <code>data_miso_out</code> becomes zero.
 
-<code>receive_data_in</code> is therefore an **output visibility control** in this RTL. The sample timing comes from <code>miso_receive_sck_in</code> or <code>miso_receive_sclk0_in</code>.
+<code>receive_data_in</code> is therefore an **output visibility control** in this RTL. The sample timing comes from <code>miso_sample_on_sclk_rising_i</code> or <code>miso_sample_on_sclk_falling_i</code>.
 
 The send and receive paths run in separate clocked blocks, so they can send and receive during the same SPI transfer.
 
@@ -97,9 +97,7 @@ The counters advance once per timing flag and naturally wrap after eight bit pos
 
 ## 8. Integration issue: instance port names
 
-The module's actual port names are <code>preset_n</code>, <code>ss</code>, <code>cpha_in</code>, and <code>cpol_in</code>. The current named-port connections in both <code>rtl/spi_top.v</code> and the active <code>tb/shift_register_tb.v</code> now match <code>ss</code>, but still use <code>.P_aalreset</code>, <code>.cpha</code>, and <code>.cpol</code> for the other three ports.
-
-Named port connections must match the port names declared by the module. Those three names still do not match, so the shift-register instance is expected to fail elaboration in a simulator until the connections are aligned. This guide does not edit the RTL or its instances.
+The shifter now uses <code>pclk</code>, <code>P_aalreset</code>, <code>ss</code>, <code>cpha</code>, and <code>cpol</code>, matching the corresponding baud-generator names. Its four timing inputs use the same names as the baud generator's outputs, with <code>_i</code> for the shifter inputs and <code>_o</code> for the generator outputs.
 
 The top-level connections otherwise show the intended data path:
 
@@ -107,7 +105,11 @@ The top-level connections otherwise show the intended data path:
 - The external peripheral's <code>miso</code> wire is connected to <code>miso_in</code>.
 - <code>mosi_out</code> drives the external <code>mosi</code> pin.
 - The receive byte <code>data_miso_out</code> goes back to the APB side as <code>data_miso</code>.
-- The baud generator's four timing flags connect to the matching shifter timing inputs.
+- The baud generator's four timing outputs connect to the shifter inputs with matching names: for example, <code>miso_sample_on_sclk_rising_o</code> connects to <code>miso_sample_on_sclk_rising_i</code>.
+- The slave-select block's <code>ss</code> output connects to the shifter's <code>ss</code> input. The shared <code>send_data_in</code> signal reaches both blocks.
+- The slave-select block's <code>receive_data_out</code> output connects to the shifter's <code>receive_data_in</code> input. The names differ because one block produces the ready flag and the other consumes it.
+
+The APB block has its own port names and connection mapping. Aligning the shifter ports does not by itself verify every top-level instance.
 
 One related point to review in the baud generator: its comments say MOSI changes on the edge opposite the MISO sample edge, but the current MOSI flag conditions use the same CPOL/CPHA edge selection as the MISO sample flags. The shifter follows the flags it receives; it cannot correct that upstream selection.
 
@@ -127,4 +129,4 @@ One related point to review in the baud generator: its comments say MOSI changes
 
 The block loads a whole byte, sends its bits one at a time on MOSI, and saves incoming MISO bits into another byte. MOSI sending and MISO receiving happen together. The baud generator's flags tell it when to work, and <code>ss</code> tells it whether the peripheral is selected.
 
-The present RTL still has integration port-name mismatches and depends on the baud generator's MOSI timing flags. Those should be addressed before treating the full block integration as verified.
+The shifter's baud-generator and slave-select signal names now line up at their connections. The shifter depends on the edge flags it receives, so the baud generator must produce the intended SPI-edge timing.
