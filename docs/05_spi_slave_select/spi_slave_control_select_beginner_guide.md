@@ -75,9 +75,9 @@ target = 8 * BaudRateDivisor
 
 The baud generator's divisor is the number of `Pclk` cycles in one complete SCLK period. Eight complete SCLK periods are used for an 8-bit SPI byte, so the target is eight times that divisor. For example, when `BaudRateDivisor=4`, `target=32`.
 
-After the start pulse, the RTL increments `count` while its old value is less than or equal to `target-1`. When the old count is `target-1`, it sets an internal marker named `rcv`. On the next `Pclk` edge, it sees that the count has reached `target`, raises `ss`, and copies the previous `rcv` value into `receive_data_out`.
+After the start pulse sets `count` to 0, the RTL counts the values 0 through `target-1`. For `target=32`, that is 32 count intervals: 0, 1, 2, ... 30, 31. The peripheral stays selected while those values are counted.
 
-Because of that final check, with a one-cycle `send_data_in` pulse, the select signal stays low through the edge that changes the count to `target`; it returns high on the following `Pclk` edge. The low interval therefore includes a terminal-check cycle beyond the `target` count. If `send_data_in` is held high for multiple cycles, each high cycle resets the count and extends the selected time.
+After the final value (`target-1`) has occupied its count interval, the next `Pclk` edge ends the selection: `ss` returns high, `count` returns to `16'hffff`, and the internal marker `rcv` is set. `receive_data_out` copies the previous value of `rcv`, so its one-cycle completion pulse appears on the following `Pclk` edge. If `send_data_in` is held high for multiple cycles, each high cycle resets `count` to 0 and extends the selected time.
 
 `BaudRateDivisor` should stay unchanged for the whole transfer. The target is a live calculation, so changing the divisor while counting can change when the comparison succeeds.
 
@@ -105,7 +105,7 @@ This is a waveform stimulus example, not an automated checker. It does not asser
 ## 8. Current review notes
 
 1. **`receive_data_out` is a confusing name.** The signal is a one-cycle “byte complete / receive ready” event, not received data. The name is kept here because it is the existing RTL port.
-2. **The select window has a terminal-check cycle.** The code increments through `target`, then deasserts `ss` on the next active Pclk edge. Confirm this extra cycle is intended for the system timing.
+2. **Keep `BaudRateDivisor` stable during the transfer.** `target` is calculated continuously, so changing the divisor while counting can change the finish point.
 3. **`send_data_in` is a level-sensitive restart.** Each Pclk edge where it is high resets `count` to zero and keeps `ss` low. Use a short pulse unless a longer start/hold is intended.
 4. **There are no output checks in the testbench.** A waveform can show behavior, but it does not automatically report a failure if timing is wrong.
 

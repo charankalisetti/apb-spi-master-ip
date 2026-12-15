@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" role="img" aria-labelledby="title desc">
 <title id="title">SPI slave-select control timing</title>
-<desc id="desc">Example with a one-Pclk send request showing count reaching target, ss going high, tip_out going low, and receive_data_out pulsing on completion.</desc>
+<desc id="desc">Example with a one-Pclk send request showing count reaching target-1, ss going high, tip_out going low, and receive_data_out pulsing on completion.</desc>
 <defs>
   <style>
     .bg{fill:#f5f7fb}.title{font:700 46px Arial,sans-serif;fill:#17324d}.sub{font:400 23px Arial,sans-serif;fill:#50677d}.panel{fill:#fff;stroke:#d4dfea;stroke-width:2}.label{font:700 22px Arial,sans-serif;fill:#17324d}.small{font:400 18px Arial,sans-serif;fill:#50677d}.body{font:400 20px Arial,sans-serif;fill:#263d53}.warn{fill:#fff0e8;stroke:#c15b28;stroke-width:2}.warnText{font:600 19px Arial,sans-serif;fill:#813b1c}.grid{stroke:#d8e2ec;stroke-width:2;stroke-dasharray:6 7}.wave{fill:none;stroke:#147e88;stroke-width:6;stroke-linejoin:round}.send{stroke:#3977bb}.pulse{stroke:#d05e24}.count{stroke:#6a58a5}
@@ -11,17 +11,17 @@
 <text x="1200" y="112" text-anchor="middle" class="sub">Example: one-Pclk send_data_in pulse, transfer allowed, BaudRateDivisor = 4, so target = 32.</text>
 <rect x="70" y="155" width="2260" height="930" rx="22" class="panel"/>
 
-<!-- Pclk edge markers: start, count reaches target, terminal check, next clear -->
+<!-- Pclk edge markers: start, count reaches target-1, selection ends, completion pulse, pulse clears -->
 <line x1="500" y1="215" x2="500" y2="1010" class="grid"/>
 <line x1="1490" y1="215" x2="1490" y2="1010" class="grid"/>
 <line x1="1730" y1="215" x2="1730" y2="1010" class="grid"/>
 <line x1="1970" y1="215" x2="1970" y2="1010" class="grid"/>
 <line x1="2210" y1="215" x2="2210" y2="1010" class="grid"/>
 <text x="500" y="205" text-anchor="middle" class="small">start</text>
-<text x="1490" y="205" text-anchor="middle" class="small">old count=target-1</text>
-<text x="1730" y="205" text-anchor="middle" class="small">finish edge</text>
-<text x="1970" y="205" text-anchor="middle" class="small">pulse clears</text>
-<text x="2210" y="205" text-anchor="middle" class="small">idle</text>
+<text x="1490" y="205" text-anchor="middle" class="small">count=target-1</text>
+<text x="1730" y="205" text-anchor="middle" class="small">SS ends</text>
+<text x="1970" y="205" text-anchor="middle" class="small">receive pulse</text>
+<text x="2210" y="205" text-anchor="middle" class="small">pulse clears</text>
 
 <text x="120" y="300" class="label">Pclk edge</text>
 <text x="120" y="420" class="label">send_data_in</text>
@@ -39,24 +39,24 @@
 <text x="520" y="515" class="small">0</text>
 <text x="650" y="515" class="small">1</text>
 <text x="1260" y="515" class="small">...</text>
-<text x="1500" y="515" class="small">target</text>
+<text x="1500" y="515" class="small">target-1</text>
 <text x="1740" y="515" class="small">FFFF</text>
 
 <path d="M410 660 H500 V700 H1730 V660 H2290" class="wave"/>
 <path d="M410 780 H500 V740 H1730 V780 H2290" class="wave pulse"/>
-<path d="M410 900 H1730 V860 H1970 V900 H2290" class="wave pulse"/>
-<path d="M410 1010 H1490 V970 H1730 V1010 H2290" class="wave count"/>
+<path d="M410 900 H1970 V860 H2210 V900 H2290" class="wave pulse"/>
+<path d="M410 1010 H1730 V970 H1970 V1010 H2290" class="wave count"/>
 
 <text x="525" y="735" class="small">selected</text>
 <text x="1750" y="650" class="small">idle</text>
 <text x="525" y="815" class="small">transfer active</text>
 <text x="1750" y="815" class="small">not active</text>
-<text x="1745" y="850" class="small">one-Pclk pulse</text>
-<text x="1500" y="955" class="small">rcv marker set</text>
+<text x="1985" y="850" class="small">one-Pclk pulse</text>
+<text x="1745" y="955" class="small">rcv marker set</text>
 
 <rect x="90" y="1120" width="2220" height="155" rx="18" class="warn"/>
 <text x="130" y="1170" class="warnText">How to read it:</text>
-<text x="310" y="1170" class="body">At old count = target-1, the RTL sets rcv and updates count to target. On the next Pclk edge, it raises ss</text>
-<text x="130" y="1210" class="body">and receive_data_out gets the previous rcv value. tip_out is the inverse of ss. Wave spacing is illustrative, not to scale.</text>
+<text x="310" y="1170" class="body">The count values 0 through target-1 occupy target Pclk intervals. At the terminal edge, ss rises and rcv is set.</text>
+<text x="130" y="1210" class="body">On the following Pclk, receive_data_out gets the previous rcv value. tip_out is the inverse of ss. Wave spacing is illustrative.</text>
 <text x="130" y="1250" class="small">The output named receive_data_out is a completion event; the actual received byte uses the shift-register data bus.</text>
 </svg>

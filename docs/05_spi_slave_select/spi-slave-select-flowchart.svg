@@ -46,28 +46,27 @@
 <path d="M685 835 V875" class="line"/><text x="710" y="862" class="no">NO</text>
 
 <polygon points="685,875 890,950 685,1025 480,950" class="decision"/>
-<text x="685" y="944" text-anchor="middle" class="head">count &lt;= target - 1?</text>
+<text x="685" y="944" text-anchor="middle" class="head">count &lt; target - 1?</text>
 <text x="685" y="974" text-anchor="middle" class="small">target = 8 x BaudRateDivisor</text>
 <path d="M480 950 H390" class="line"/><text x="410" y="933" class="yes">YES</text>
 <rect x="100" y="875" width="290" height="175" rx="15" class="box"/>
 <text x="245" y="915" text-anchor="middle" class="head">Keep selected</text>
 <text x="245" y="955" text-anchor="middle" class="body">count = count + 1</text>
-<text x="245" y="990" text-anchor="middle" class="small">ss=0; set rcv when</text>
-<text x="245" y="1020" text-anchor="middle" class="small">old count = target - 1</text>
+<text x="245" y="990" text-anchor="middle" class="small">ss=0 while counting</text>
 <path d="M890 950 H1010" class="line"/><text x="935" y="933" class="no">NO</text>
 <rect x="1010" y="865" width="250" height="185" rx="15" class="warn"/>
-<text x="1135" y="910" text-anchor="middle" class="head">Finish window</text>
+<text x="1135" y="910" text-anchor="middle" class="head">Finish / idle</text>
 <text x="1135" y="950" text-anchor="middle" class="body">ss=1</text>
-<text x="1135" y="985" text-anchor="middle" class="small">count=FFFF; rcv=0</text>
-<text x="1135" y="1020" text-anchor="middle" class="small">receive_data_out gets</text>
-<text x="1135" y="1043" text-anchor="middle" class="small">the previous rcv value</text>
+<text x="1135" y="985" text-anchor="middle" class="small">count=FFFF</text>
+<text x="1135" y="1020" text-anchor="middle" class="small">rcv=1 if old count</text>
+<text x="1135" y="1043" text-anchor="middle" class="small">was target-1</text>
 
 <rect x="100" y="1110" width="1160" height="340" rx="18" class="lane"/>
 <text x="140" y="1160" class="head">Timing details to remember</text>
 <text x="140" y="1210" class="body">target = 8 x BaudRateDivisor. BaudRateDivisor=4 gives target=32.</text>
 <text x="140" y="1260" class="body">send_data_in high resets count to zero on every Pclk edge it stays high.</text>
-<text x="140" y="1310" class="body">After count reaches target, the next active edge raises ss.</text>
-<text x="140" y="1360" class="body">receive_data_out is registered from rcv, so it pulses on that finish edge.</text>
+<text x="140" y="1310" class="body">After count=target-1 has lasted one Pclk interval, ss rises.</text>
+<text x="140" y="1360" class="body">receive_data_out pulses on the Pclk after rcv is set.</text>
 <text x="140" y="1410" class="small">tip_out is always the inverse of ss.</text>
 
 <rect x="1360" y="140" width="985" height="1390" rx="22" class="lane"/>
@@ -86,12 +85,12 @@
 <text x="1440" y="800" class="small">The data byte comes from the shift-register path.</text>
 <text x="1440" y="835" class="small">Its name is kept because it is the existing RTL port.</text>
 <rect x="1400" y="920" width="905" height="300" rx="16" class="warn"/>
-<text x="1440" y="970" class="head">One extra terminal check</text>
-<text x="1440" y="1020" class="body">The RTL counts through target, then checks it on</text>
-<text x="1440" y="1055" class="body">the next Pclk edge before raising ss.</text>
-<text x="1440" y="1110" class="small">For one start pulse, the low-select window therefore</text>
-<text x="1440" y="1140" class="small">includes a terminal-check cycle beyond target.</text>
-<text x="1440" y="1180" class="small">Check that this matches the intended system timing.</text>
+<text x="1440" y="970" class="head">Final count value</text>
+<text x="1440" y="1020" class="body">Count values 0 through target-1 make</text>
+<text x="1440" y="1055" class="body">the target number of Pclk intervals.</text>
+<text x="1440" y="1110" class="small">At old count=target-1, ss rises and rcv is set.</text>
+<text x="1440" y="1140" class="small">receive_data_out pulses on the following Pclk.</text>
+<text x="1440" y="1180" class="small">Other finish checks leave rcv cleared.</text>
 <rect x="1400" y="1260" width="905" height="190" rx="16" class="ok"/>
 <text x="1440" y="1310" class="head">State gating</text>
 <text x="1440" y="1355" class="body">RUN ignores spiswai; WAIT requires spiswai=0.</text>

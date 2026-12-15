@@ -19,7 +19,7 @@ module spi_slave_control_select (
     always @(posedge Pclk or negedge Preset_n) begin
         if (!Preset_n) begin
             ss               <= 1'b1;
-            count            <= 16'hffff;
+            count            <= 16'hffff; // Idle marker: 16 ones (65,535 unsigned); signed display shows -1.
             rcv              <= 1'b0;
             receive_data_out <= 1'b0;
         end else begin
@@ -35,15 +35,15 @@ module spi_slave_control_select (
                 if (send_data_in) begin
                     // Start flag only: ss selects the peripheral; MOSI carries the byte.
                     ss    <= 1'b0;
-                    count <= 16'b0;
+                    count <= 16'b0; // Start counting this transfer from zero.
                 end else if (count < target - 1'b1) begin
-                    // Keep counting until the byte-transfer target is reached.
-                    count <= count + 1'b1;
+                    // Count up to the final value while keeping the peripheral selected.
+                    count <= count + 1'b1; // Advance by one on each Pclk edge.
                     ss    <= 1'b0;
-
-                    // At target-1, count becomes target; the next Pclk ends selection.
-                    if (count == target - 1'b1)
-                        rcv <= 1'b1;
+                end else if (count == target - 1'b1) begin
+                    // The final count interval is done: end selection and mark the byte ready.
+                    // receive_data_out copies this rcv value on the next Pclk edge.
+                    rcv <= 1'b1;
                 end
             end
         end
